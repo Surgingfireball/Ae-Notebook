@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AE Notebook • Top Breakfast Recipes 2026</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        body { font-family: 'Inter', system_ui, sans-serif; }
+        .medieval-font { font-family: 'Playfair Display', Georgia, serif; }
+        .breakfast-bg { background: linear-gradient(#431407, #78350f); }
+        .warm-text { color: #fed7aa; }
+        .touch-target { min-height: 52px; min-width: 52px; }
+        .section-header { font-size: 1.75rem; line-height: 1.1; }
+        @media (max-width: 640px) { .section-header { font-size: 1.5rem; } }
+        #steps-list { scroll-behavior: smooth; }
+        .recipe-row { transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); }
+    </style>
+</head>
+<body class="bg-amber-950 text-amber-100 breakfast-bg">
+    <!-- Navbar -->
+    <nav class="bg-amber-900 border-b border-amber-700 sticky top-0 z-50">
+        <div class="px-4">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center gap-x-3">
+                    <div class="w-9 h-9 bg-gradient-to-br from-orange-400 to-yellow-500 rounded-2xl flex items-center justify-center">
+                        <i class="fa-solid fa-mug-hot text-amber-950 text-2xl"></i>
+                    </div>
+                    <div class="flex items-baseline">
+                        <span id="game-title" class="text-2xl font-bold medieval-font tracking-tight">AE Notebook</span>
+                    </div>
+                </div>
+                
+                <div class="px-4 py-1.5 text-sm font-bold rounded-3xl bg-orange-500 text-amber-950 flex items-center gap-x-2">
+                    <i class="fa-solid fa-mug-hot"></i>
+                    <span>Breakfast 2026</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <div class="px-5 pt-10 pb-8 text-center">
+        <div class="inline-flex items-center gap-x-2 bg-amber-900 px-3 py-1 rounded-3xl mb-5 text-xs">
+            <span class="text-orange-400">☀️</span>
+            <span id="season-text">Top 10 Breakfast Recipes • Fresh for May 2026</span>
+        </div>
+        
+        <!-- Morning Focus Timer Toggle -->
+        <div class="flex justify-center mb-8">
+            <div class="bg-amber-900 border border-amber-700 rounded-3xl px-5 py-3 flex items-center gap-x-4">
+                <div class="flex items-center gap-x-2">
+                    <i class="fa-solid fa-clock text-orange-400"></i>
+                    <span id="timer-label" class="font-medium">Morning Focus Timer <span class="text-xs text-amber-400">(15 min)</span></span>
+                </div>
+                <label class="relative inline-flex items-center cursor-pointer">
+                    <input type="checkbox" id="timer-toggle" class="sr-only peer" onchange="toggleFocusTimer()">
+                    <div class="w-11 h-6 bg-amber-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-orange-500"></div>
+                </label>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recipe Highlights Section -->
+    <div id="steps-section" class="px-5 pb-12">
+        <div class="flex items-center justify-between mb-5">
+            <div>
+                <span class="text-orange-400 text-xs font-bold tracking-widest">2026 BREAKFAST GUIDE</span>
+                <h2 class="section-header font-bold">Top 10 Recipes</h2>
+            </div>
+        </div>
+        
+        <div class="mb-4">
+            <select id="topic-select" onchange="loadTopic()" class="w-full bg-amber-900 border border-amber-700 text-white px-4 py-3.5 rounded-3xl text-base focus:outline-none"></select>
+        </div>
+        
+        <div class="bg-amber-900 border border-amber-700 rounded-3xl p-5 mb-4">
+            <div class="flex items-center justify-between mb-3 px-1">
+                <span class="font-semibold text-sm">RECIPE HIGHLIGHTS</span>
+            </div>
+            
+            <div id="topic-name" class="text-orange-400 font-bold text-lg mb-3 px-1"></div>
+            <div id="steps-list" class="space-y-2 max-h-[380px] overflow-y-auto pr-1"></div>
+            
+            <div class="mt-4 pt-4 border-t border-amber-700 flex gap-x-3">
+                <button onclick="resetSteps()" class="flex-1 touch-target py-3.5 bg-amber-700 active:bg-amber-600 rounded-3xl text-sm font-medium">Reset</button>
+                <button onclick="nextStepManual()" class="flex-1 touch-target py-3.5 bg-orange-500 active:bg-orange-600 text-amber-950 font-bold rounded-3xl text-sm">Mark Step Done</button>
+            </div>
+        </div>
+
+        <div id="insights" class="bg-amber-900 border border-amber-700 rounded-3xl p-5 hidden">
+            <div class="font-semibold text-sm mb-3">COOKING INSIGHTS</div>
+            <div class="space-y-3 text-sm">
+                <div>
+                    <span class="font-medium text-orange-400">Pro Tip:</span>
+                    <p id="next-steps" class="text-amber-200 mt-1"></p>
+                </div>
+                <div class="flex gap-4">
+                    <div class="flex-1">
+                        <span class="font-medium text-emerald-400">Best For:</span>
+                        <p id="best-for" class="text-amber-200 mt-1"></p>
+                    </div>
+                    <div class="flex-1">
+                        <span class="font-medium text-red-400">Watch Out For:</span>
+                        <p id="challenges" class="text-amber-200 mt-1"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Comparisons / Variations -->
+    <div class="px-5 pb-12">
+        <div class="mb-5">
+            <span class="text-orange-400 text-xs font-bold tracking-widest">LEVEL UP YOUR BREAKFAST</span>
+            <h2 class="section-header font-bold">Recipe Variations &amp; Pairings</h2>
+        </div>
+        <div id="comparisons-grid" class="grid grid-cols-1 gap-3"></div>
+    </div>
+
+    <!-- Resources -->
+    <div class="px-5 pb-16">
+        <div class="mb-5">
+            <span class="text-orange-400 text-xs font-bold tracking-widest">INGREDIENTS &amp; INSPIRATION</span>
+            <h2 class="section-header font-bold">Where to Shop &amp; Learn More</h2>
+        </div>
+        
+        <div class="bg-amber-900 border border-amber-700 rounded-3xl p-5">
+            <div id="resources-list" class="space-y-3 text-sm"></div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="px-5 pb-8">
+        <div class="bg-amber-900 border border-amber-700 rounded-3xl p-5 text-center">
+            <p class="text-sm text-amber-300 leading-relaxed">
+                A great breakfast sets the tone for your entire day. These recipes balance nutrition, flavor, and speed so you can fuel your body and mind without stress. 
+                Use fresh, seasonal ingredients when possible. The best breakfast is the one you actually look forward to eating.
+            </p>
+        </div>
+    </footer>
+
+    <footer class="text-center text-xs text-amber-500 py-6 border-t border-amber-800">
+        Created by <span class="text-orange-400">@Surgingfireball</span> with Grok 4.3 beta 2026 • Eat well, start strong
+    </footer>
+
+    <script>
+        let currentTopic = null;
+        let currentStep = 0;
+        let focusInterval = null;
+
+        // ==================== TOP 10 BREAKFAST RECIPES 2026 DATA ====================
+        const recipes = [
+            {
+                id: "avocado-toast",
+                name: "1. Avocado Toast Deluxe with Poached Egg",
+                highlights: [
+                    "⏱️ Prep: 8 min | Cook: 4 min | Serves: 1-2",
+                    "Sourdough bread, ripe Hass avocado, farm-fresh eggs, chili crisp, microgreens",
+                    "Toast bread until golden, mash avocado with lemon zest & sea salt",
+                    "Poach eggs 3½ minutes for perfect runny yolk",
+                    "Drizzle generously with chili crisp & finish with fresh herbs",
+                    "30g protein + healthy fats • Ready before your coffee cools"
+                ],
+                bestFor: "Busy weekday mornings when you want something nourishing, beautiful, and ready in under 15 minutes.",
+                challenges: "Poached egg technique takes 1-2 tries to master; avocado must be perfectly ripe.",
+                comparisons: [
+                    "Swap poached egg for sunny-side-up or scrambled tofu for vegan version",
+                    "Add smoked salmon or crispy bacon for extra indulgence",
+                    "Pair with fresh orange juice or a small cold brew"
+                ],
+                resources: [
+                    "2-minute YouTube poached egg masterclass (search: 'perfect poached egg')",
+                    "Our go-to chili crisp: Momofuku or homemade with Sichuan peppercorns",
+                    "Printable recipe card + nutrition breakdown on our site"
+                ]
+            },
+            {
+                id: "overnight-oats",
+                name: "2. Peanut Butter Banana Overnight Oats",
+                highlights: [
+                    "⏱️ Prep: 5 min | Chill: overnight | Serves: 1",
+                    "Rolled oats, chia seeds, almond milk, natural peanut butter, banana, cinnamon",
+                    "Mix oats + chia + milk + 1 tbsp peanut butter in a jar",
+                    "Refrigerate 6-8 hours (or up to 3 days)",
+                    "Top with sliced banana, extra peanut butter drizzle & hemp seeds",
+                    "Meal-prep friendly • 15g plant protein • No morning cooking required"
+                ],
+                bestFor: "Night owls or early risers who want zero morning effort and sustained energy until lunch.",
+                challenges: "Can become too thick — add a splash of milk in the morning if needed.",
+                comparisons: [
+                    "Make it chocolate: add 1 tsp cocoa powder + dark chocolate chips",
+                    "Tropical version: mango + coconut flakes + lime zest",
+                    "High-protein boost: stir in ½ scoop vanilla protein powder"
+                ],
+                resources: [
+                    "Our 3 favorite overnight oat flavor formulas (free download)",
+                    "Best mason jars for meal prep on Amazon",
+                    "TikTok overnight oats hacks that actually work"
+                ]
+            },
+            {
+                id: "shakshuka",
+                name: "3. Spicy Shakshuka with Feta & Herbs",
+                highlights: [
+                    "⏱️ Prep: 10 min | Cook: 20 min | Serves: 2-3",
+                    "Eggs, canned tomatoes, bell peppers, onion, garlic, cumin, smoked paprika, feta",
+                    "Sauté onion + peppers + spices until soft (8 min)",
+                    "Add tomatoes, simmer 10 min until thickened",
+                    "Crack eggs into sauce, cover & cook 6-8 min until whites set",
+                    "Finish with crumbled feta, fresh parsley & warm pita or sourdough"
+                ],
+                bestFor: "Weekend brunch or lazy mornings when you want something impressive and shareable.",
+                challenges: "Sauce can burn if heat is too high — keep it at a gentle simmer.",
+                comparisons: [
+                    "Add spinach or kale for extra greens in the last 2 minutes",
+                    "Make it meaty: add chorizo or ground lamb before tomatoes",
+                    "Serve with labneh or Greek yogurt on the side"
+                ],
+                resources: [
+                    "Bon Appétit shakshuka video (4 min) — perfect technique",
+                    "Our favorite smoked paprika brand (La Chinata)",
+                    "One-pan shakshuka variations PDF (includes 5 regional twists)"
+                ]
+            },
+            {
+                id: "yogurt-parfait",
+                name: "4. Berry & Granola Greek Yogurt Parfait",
+                highlights: [
+                    "⏱️ Prep: 6 min | No cook | Serves: 1",
+                    "Plain Greek yogurt (full-fat or 0%), mixed berries, honey, homemade granola, mint",
+                    "Layer yogurt + berries + drizzle of honey + granola in a glass",
+                    "Repeat layers for beautiful stripes",
+                    "Top with fresh mint leaves and a final honey drizzle",
+                    "25g protein • Gut-friendly probiotics • Naturally sweet & refreshing"
+                ],
+                bestFor: "Hot summer mornings, post-workout recovery, or when you want something light yet satisfying.",
+                challenges: "Granola can get soggy — add it just before eating or layer in a separate container.",
+                comparisons: [
+                    "Use coconut yogurt + tropical fruit for dairy-free version",
+                    "Add cacao nibs + almond butter for chocolate-peanut vibe",
+                    "Savory twist: use tzatziki yogurt + cucumber + za'atar + olive oil"
+                ],
+                resources: [
+                    "5-minute homemade granola recipe (big batch, stores 3 weeks)",
+                    "Best Greek yogurt brands ranked (2026 taste test)",
+                    "Parfait jar layering template for Instagram-worthy photos"
+                ]
+            },
+            {
+                id: "smoked-salmon-bagel",
+                name: "5. Everything Bagel with Smoked Salmon",
+                highlights: [
+                    "⏱️ Prep: 7 min | No cook | Serves: 1",
+                    "Everything bagel, cream cheese, smoked salmon, red onion, capers, dill, lemon",
+                    "Toast bagel, spread generous layer of cream cheese",
+                    "Layer cold-smoked salmon (lox), thinly sliced red onion",
+                    "Scatter capers + fresh dill sprigs + squeeze of lemon",
+                    "NYC deli classic in 7 minutes • Omega-3s + protein powerhouse"
+                ],
+                bestFor: "Weekend brunch at home or elegant weekday breakfast when you want to feel fancy fast.",
+                challenges: "Good smoked salmon is pricey — look for wild Alaskan or Norwegian on sale.",
+                comparisons: [
+                    "Make it a sandwich: add tomato slices + arugula between bagel halves",
+                    "Low-carb version: use cucumber rounds or cloud bread instead of bagel",
+                    "Add everything bagel seasoning directly on the cream cheese for extra crunch"
+                ],
+                resources: [
+                    "How to pick the best smoked salmon (color, texture, origin guide)",
+                    "Our favorite everything bagel seasoning recipe (makes 1 cup)",
+                    "NYC bagel shop copycat techniques from a former employee"
+                ]
+            },
+            {
+                id: "spinach-omelette",
+                name: "6. Spinach, Mushroom & Goat Cheese Omelette",
+                highlights: [
+                    "⏱️ Prep: 5 min | Cook: 6 min | Serves: 1",
+                    "3 eggs, baby spinach, cremini mushrooms, goat cheese, butter, fresh thyme",
+                    "Sauté mushrooms in butter until golden (4 min), add spinach to wilt",
+                    "Whisk eggs with salt & pepper, pour over veggies in pan",
+                    "Add crumbled goat cheese + thyme, fold when edges set (2 min)",
+                    "Fluffy, restaurant-quality omelette with 22g protein in 11 minutes total"
+                ],
+                bestFor: "High-protein mornings, low-carb days, or when you need a quick, elegant meal for one.",
+                challenges: "Omelette can overcook and become rubbery — keep heat medium-low and don't over-stir.",
+                comparisons: [
+                    "Add diced ham or bacon for extra savoriness",
+                    "Make it Spanish-style: add potatoes + onions (tortilla española)",
+                    "Vegan version: use Just Egg or chickpea flour batter + nutritional yeast"
+                ],
+                resources: [
+                    "Jacques Pépin omelette technique video (the gold standard)",
+                    "Best non-stick pans for eggs 2026 (tested & ranked)",
+                    "Flavor pairing chart: 20 omelette combinations you haven't tried"
+                ]
+            },
+            {
+                id: "acai-bowl",
+                name: "7. Acai Berry Smoothie Bowl",
+                highlights: [
+                    "⏱️ Prep: 8 min | No cook | Serves: 1",
+                    "Frozen acai packet, banana, mixed berries, almond milk, granola, coconut flakes, chia",
+                    "Blend acai + half banana + berries + splash of milk until thick & creamy",
+                    "Pour into bowl, top with remaining banana slices, granola & coconut",
+                    "Drizzle almond butter + sprinkle chia seeds + fresh berries",
+                    "Antioxidant bomb • 100% customizable • Looks like dessert, fuels like a meal"
+                ],
+                bestFor: "Hot days, post-yoga recovery, kids who want 'ice cream' for breakfast, or social media breakfasts.",
+                challenges: "Acai packets can be expensive — buy in bulk or use frozen berry mix as base.",
+                comparisons: [
+                    "Pitaya (dragon fruit) bowl: swap acai for pink pitaya for vibrant color",
+                    "Green version: add handful of spinach + spirulina (you won't taste it)",
+                    "Protein boost: blend in ½ scoop vanilla or berry protein powder"
+                ],
+                resources: [
+                    "How to blend the perfect thick smoothie bowl (no more soup!)",
+                    "Best acai brands & where to buy frozen packets locally",
+                    "30 beautiful smoothie bowl topping ideas with photos"
+                ]
+            },
+            {
+                id: "breakfast-burrito",
+                name: "8. Loaded Breakfast Burrito Bowl",
+                highlights: [
+                    "⏱️ Prep: 10 min | Cook: 8 min | Serves: 1-2",
+                    "Scrambled eggs, black beans, avocado, salsa, cheese, cilantro, lime, tortilla chips or rice",
+                    "Scramble eggs with cumin & chili powder (3 min)",
+                    "Warm black beans with a pinch of salt",
+                    "Layer eggs + beans + diced avocado + shredded cheese + fresh salsa",
+                    "Serve over rice or with tortilla chips for crunch • 28g protein bowl"
+                ],
+                bestFor: "Meal prep Sundays, big appetite mornings, or when you want Tex-Mex flavors to wake you up.",
+                challenges: "Can get soggy if assembled too early — keep components separate for meal prep.",
+                comparisons: [
+                    "Make it a wrap: use large flour tortilla + add hash browns inside",
+                    "Vegetarian chorizo or soyrizo for smoky depth",
+                    "Breakfast nachos version: layer everything over tortilla chips & broil 2 min"
+                ],
+                resources: [
+                    "Our 15-minute breakfast burrito meal prep guide (Sunday batch cooking)",
+                    "Best jarred salsas 2026 taste test (mild to extra hot)",
+                    "How to make perfect fluffy scrambled eggs every time"
+                ]
+            },
+            {
+                id: "chia-pudding",
+                name: "9. Mango Coconut Chia Pudding",
+                highlights: [
+                    "⏱️ Prep: 5 min | Chill: 4+ hours | Serves: 2",
+                    "Chia seeds, canned coconut milk, mango puree, vanilla, toasted coconut, lime zest",
+                    "Whisk chia + coconut milk + vanilla + 2 tbsp maple syrup",
+                    "Refrigerate 4 hours or overnight (stir once after 30 min)",
+                    "Top with fresh or frozen mango chunks + toasted coconut flakes + lime zest",
+                    "Vegan, gluten-free, omega-3 rich • Make on Sunday, eat all week"
+                ],
+                bestFor: "Meal prep queens/kings, vegan households, or anyone who loves tropical flavors and minimal effort.",
+                challenges: "Chia can clump — whisk vigorously and stir after 30 minutes to prevent lumps.",
+                comparisons: [
+                    "Matcha version: add 1 tsp ceremonial matcha + white chocolate chips",
+                    "Strawberry basil: use strawberry puree + fresh basil leaves on top",
+                    "Protein pudding: stir in 1 scoop vanilla plant protein before chilling"
+                ],
+                resources: [
+                    "Chia pudding 101: ratios, troubleshooting, and 8 flavor formulas",
+                    "Best canned coconut milk brands (full-fat vs light)",
+                    "How to toast coconut perfectly in 3 minutes (stovetop & oven methods)"
+                ]
+            },
+            {
+                id: "french-toast",
+                name: "10. Brioche French Toast Casserole (Make-Ahead)",
+                highlights: [
+                    "⏱️ Prep: 15 min | Bake: 35 min | Serves: 6-8",
+                    "Day-old brioche or challah, eggs, whole milk, vanilla, cinnamon, maple syrup, berries",
+                    "Cube bread, whisk eggs + milk + vanilla + cinnamon + pinch of salt",
+                    "Pour over bread in buttered 9x13 pan, press down, cover & refrigerate overnight",
+                    "Bake at 350°F 30-35 min until golden & puffed",
+                    "Drizzle warm maple syrup + fresh berries right before serving"
+                ],
+                bestFor: "Holiday mornings, brunch parties, or when you want to wake up to a house that smells like a bakery.",
+                challenges: "Needs to soak overnight for best texture — plan ahead. Can be assembled same morning but less custardy.",
+                comparisons: [
+                    "Apple cinnamon version: add sautéed apples + extra cinnamon between layers",
+                    "Savory version: use sourdough + ham + gruyère + thyme ( strata style)",
+                    "Individual portions: bake in muffin tin for cute single-serve French toast cups"
+                ],
+                resources: [
+                    "Make-ahead brunch menu planner (pairs perfectly with mimosas & coffee)",
+                    "Brioche vs challah vs Texas toast: which bread makes the best French toast?",
+                    "How to make your own brioche in a bread machine (weekend project)"
+                ]
+            }
+        ];
+
+        // ==================== FOCUS TIMER (15 min morning prep) ====================
+        function playChime() {
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gain = audioContext.createGain();
+                
+                oscillator.type = 'sine';
+                oscillator.frequency.value = 880;
+                gain.gain.value = 0.3;
+                
+                const filter = audioContext.createBiquadFilter();
+                filter.type = 'lowpass';
+                filter.frequency.value = 1200;
+                
+                oscillator.connect(filter);
+                filter.connect(gain);
+                gain.connect(audioContext.destination);
+                
+                oscillator.start();
+                
+                setTimeout(() => {
+                    gain.gain.linearRampToValueAtTime(0.001, audioContext.currentTime + 0.4);
+                    setTimeout(() => oscillator.stop(), 500);
+                }, 150);
+            } catch (e) {}
+        }
+
+        function startFocusTimer() {
+            stopFocusTimer();
+            playChime();
+            focusInterval = setInterval(() => {
+                playChime();
+            }, 900000); // 15 minutes
+        }
+
+        function stopFocusTimer() {
+            if (focusInterval) {
+                clearInterval(focusInterval);
+                focusInterval = null;
+            }
+        }
+
+        function toggleFocusTimer() {
+            const toggle = document.getElementById('timer-toggle');
+            if (toggle.checked) {
+                startFocusTimer();
+            } else {
+                stopFocusTimer();
+            }
+        }
+
+        // ==================== LOAD & RENDER ====================
+        function loadTopic() {
+            const select = document.getElementById('topic-select');
+            const recipe = recipes.find(r => r.id === select.value);
+            if (!recipe) return;
+
+            currentTopic = recipe;
+            currentStep = 0;
+
+            document.getElementById('topic-name').textContent = recipe.name;
+            renderHighlights(recipe);
+            showInsights(recipe);
+            showComparisons(recipe);
+            showResources(recipe);
+        }
+
+        function renderHighlights(recipe) {
+            const container = document.getElementById('steps-list');
+            container.innerHTML = '';
+
+            recipe.highlights.forEach((highlight, index) => {
+                const div = document.createElement('div');
+                div.id = `step-${index}`;
+                
+                let classes = `flex items-start gap-4 p-4 rounded-2xl border recipe-row `;
+                
+                if (index < currentStep) classes += 'bg-emerald-900/30 border-emerald-500';
+                else if (index === currentStep) classes += 'bg-amber-800 border-orange-400 ring-2 ring-orange-400';
+                else classes += 'bg-amber-900 border-amber-700';
+                
+                div.className = classes;
+
+                let content = highlight;
+                if (highlight.includes('⏱️') || highlight.includes('Prep') || highlight.includes('Cook')) {
+                    content = `<span class="font-bold text-orange-400 text-lg">${highlight}</span>`;
+                }
+
+                div.innerHTML = `
+                    <div class="flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-2xl text-sm font-bold
+                        ${index < currentStep ? 'bg-emerald-500 text-white' : 'bg-amber-700 text-amber-300'}">
+                        ${index + 1}
+                    </div>
+                    <div class="flex-1 pt-0.5 text-sm leading-tight">
+                        ${content}
+                    </div>
+                `;
+
+                if (index === currentStep) {
+                    const nextBtn = document.createElement('button');
+                    nextBtn.className = 'ml-2 px-5 py-2 bg-orange-500 active:bg-orange-600 text-xs font-bold text-amber-950 rounded-2xl whitespace-nowrap';
+                    nextBtn.textContent = 'DONE';
+                    nextBtn.onclick = () => completeStep(index);
+                    div.appendChild(nextBtn);
+                }
+
+                container.appendChild(div);
+            });
+
+            setTimeout(() => {
+                const currentEl = document.getElementById(`step-${currentStep}`);
+                if (currentEl) currentEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 100);
+        }
+
+        function completeStep(index) {
+            if (index !== currentStep) return;
+            currentStep++;
+            renderHighlights(currentTopic);
+        }
+
+        function nextStepManual() {
+            if (currentStep < currentTopic.highlights.length) {
+                currentStep++;
+                renderHighlights(currentTopic);
+            }
+        }
+
+        function resetSteps() {
+            currentStep = 0;
+            renderHighlights(currentTopic);
+        }
+
+        function showInsights(recipe) {
+            document.getElementById('next-steps').textContent = "Read the full recipe once before starting. Prep all ingredients (mise en place) and have your pan/pan ready. Taste as you go — adjust seasoning at the end.";
+            document.getElementById('best-for').textContent = recipe.bestFor;
+            document.getElementById('challenges').textContent = recipe.challenges;
+            document.getElementById('insights').classList.remove('hidden');
+        }
+
+        function showComparisons(recipe) {
+            const grid = document.getElementById('comparisons-grid');
+            grid.innerHTML = recipe.comparisons.map(item => `
+                <div class="bg-amber-900 border border-amber-700 rounded-3xl p-5">
+                    <div class="text-sm text-amber-200">${item}</div>
+                </div>
+            `).join('');
+        }
+
+        function showResources(recipe) {
+            const container = document.getElementById('resources-list');
+            container.innerHTML = recipe.resources.map(item => `
+                <div class="flex items-start gap-3">
+                    <i class="fa-solid fa-link text-orange-400 mt-1"></i>
+                    <div class="text-sm text-amber-200">${item}</div>
+                </div>
+            `).join('');
+        }
+
+        function init() {
+            const select = document.getElementById('topic-select');
+            recipes.forEach(recipe => {
+                const option = document.createElement('option');
+                option.value = recipe.id;
+                option.textContent = recipe.name;
+                select.appendChild(option);
+            });
+
+            // Load first recipe by default
+            select.value = recipes[0].id;
+            loadTopic();
+
+            console.log('%c[AE Notebook] Top 10 Breakfast Recipes 2026 ready! ☕🥑', 'color:#d97706');
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>

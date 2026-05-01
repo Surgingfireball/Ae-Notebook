@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AE Notebook • Top Cars 2026</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        body { font-family: 'Inter', system_ui, sans-serif; }
+        .medieval-font { font-family: 'Playfair Display', Georgia, serif; }
+        .car-bg { background: linear-gradient(#0f172a, #1e2937); }
+        .electric-text { color: #67e8f9; }
+        .touch-target { min-height: 52px; min-width: 52px; }
+        .section-header { font-size: 1.75rem; line-height: 1.1; }
+        @media (max-width: 640px) { .section-header { font-size: 1.5rem; } }
+        #steps-list { scroll-behavior: smooth; }
+        .car-row { transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-200 car-bg">
+    <!-- Navbar -->
+    <nav class="bg-slate-900 border-b border-slate-700 sticky top-0 z-50">
+        <div class="px-4">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center gap-x-3">
+                    <div class="w-9 h-9 bg-gradient-to-br from-cyan-400 to-blue-500 rounded-2xl flex items-center justify-center">
+                        <i class="fa-solid fa-car-side text-slate-900 text-2xl"></i>
+                    </div>
+                    <div class="flex items-baseline">
+                        <span id="game-title" class="text-2xl font-bold medieval-font tracking-tight">AE Notebook</span>
+                    </div>
+                </div>
+                
+                <div class="px-4 py-1.5 text-sm font-bold rounded-3xl bg-cyan-500 text-slate-900 flex items-center gap-x-2">
+                    <i class="fa-solid fa-car-side"></i>
+                    <span>2026 Cars</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <div class="px-5 pt-10 pb-8 text-center">
+        <div class="inline-flex items-center gap-x-2 bg-slate-800 px-3 py-1 rounded-3xl mb-5 text-xs">
+            <span class="text-cyan-400">⚡</span>
+            <span id="season-text">Top 10 Cars of 2026 • Updated May 2026</span>
+        </div>
+        
+        <!-- Test Drive Focus Timer Toggle -->
+        <div class="flex justify-center mb-8">
+            <div class="bg-slate-900 border border-slate-700 rounded-3xl px-5 py-3 flex items-center gap-x-4">
+                <div class="flex items-center gap-x-2">
+                    <i class="fa-solid fa-stopwatch text-cyan-400"></i>
+                    <span id="timer-label" class="font-medium">Test Drive Timer <span class="text-xs text-slate-400">(20 min)</span></span>
+                </div>
+                <label class="relative inline-flex items-center cursor-pointer">
+                    <input type="checkbox" id="timer-toggle" class="sr-only peer" onchange="toggleFocusTimer()">
+                    <div class="w-11 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-cyan-500"></div>
+                </label>
+            </div>
+        </div>
+    </div>
+
+    <!-- Car Highlights Section -->
+    <div id="steps-section" class="px-5 pb-12">
+        <div class="flex items-center justify-between mb-5">
+            <div>
+                <span class="text-cyan-400 text-xs font-bold tracking-widest">2026 BUYER'S GUIDE</span>
+                <h2 class="section-header font-bold">Top 10 Cars</h2>
+            </div>
+        </div>
+        
+        <div class="mb-4">
+            <select id="topic-select" onchange="loadTopic()" class="w-full bg-slate-800 border border-slate-700 text-white px-4 py-3.5 rounded-3xl text-base focus:outline-none"></select>
+        </div>
+        
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl p-5 mb-4">
+            <div class="flex items-center justify-between mb-3 px-1">
+                <span class="font-semibold text-sm">CAR HIGHLIGHTS</span>
+            </div>
+            
+            <div id="topic-name" class="text-cyan-400 font-bold text-lg mb-3 px-1"></div>
+            <div id="steps-list" class="space-y-2 max-h-[380px] overflow-y-auto pr-1"></div>
+            
+            <div class="mt-4 pt-4 border-t border-slate-700 flex gap-x-3">
+                <button onclick="resetSteps()" class="flex-1 touch-target py-3.5 bg-slate-700 active:bg-slate-600 rounded-3xl text-sm font-medium">Reset</button>
+                <button onclick="nextStepManual()" class="flex-1 touch-target py-3.5 bg-cyan-500 active:bg-cyan-600 text-slate-900 font-bold rounded-3xl text-sm">Mark Step Done</button>
+            </div>
+        </div>
+
+        <div id="insights" class="bg-slate-900 border border-slate-700 rounded-3xl p-5 hidden">
+            <div class="font-semibold text-sm mb-3">DRIVING INSIGHTS</div>
+            <div class="space-y-3 text-sm">
+                <div>
+                    <span class="font-medium text-cyan-400">Pro Tip:</span>
+                    <p id="next-steps" class="text-slate-300 mt-1"></p>
+                </div>
+                <div class="flex gap-4">
+                    <div class="flex-1">
+                        <span class="font-medium text-emerald-400">Best For:</span>
+                        <p id="best-for" class="text-slate-300 mt-1"></p>
+                    </div>
+                    <div class="flex-1">
+                        <span class="font-medium text-red-400">Watch Out For:</span>
+                        <p id="challenges" class="text-slate-300 mt-1"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Comparisons / Rivals -->
+    <div class="px-5 pb-12">
+        <div class="mb-5">
+            <span class="text-cyan-400 text-xs font-bold tracking-widest">COMPARE &amp; DECIDE</span>
+            <h2 class="section-header font-bold">Rivals &amp; Alternatives</h2>
+        </div>
+        <div id="comparisons-grid" class="grid grid-cols-1 gap-3"></div>
+    </div>
+
+    <!-- Resources -->
+    <div class="px-5 pb-16">
+        <div class="mb-5">
+            <span class="text-cyan-400 text-xs font-bold tracking-widest">RESEARCH &amp; TEST DRIVE</span>
+            <h2 class="section-header font-bold">Where to Learn More &amp; Buy</h2>
+        </div>
+        
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl p-5">
+            <div id="resources-list" class="space-y-3 text-sm"></div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="px-5 pb-8">
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl p-5 text-center">
+            <p class="text-sm text-slate-400 leading-relaxed">
+                2026 is the year electric vehicles truly go mainstream. From ultra-luxury to adventure-ready, these 10 cars represent the pinnacle of design, performance, and technology. 
+                Test drive multiple options, calculate real-world range and charging costs, and consider your daily commute. The best car is the one that fits your life — not just the spec sheet.
+            </p>
+        </div>
+    </footer>
+
+    <footer class="text-center text-xs text-slate-500 py-6 border-t border-slate-800">
+        Created by <span class="text-cyan-400">@Surgingfireball</span> with Grok 4.3 beta 2026 • Drive safe, drive electric
+    </footer>
+
+    <script>
+        let currentTopic = null;
+        let currentStep = 0;
+        let focusInterval = null;
+
+        // ==================== TOP 10 CARS 2026 DATA ====================
+        const cars = [
+            {
+                id: "cybertruck",
+                name: "1. Tesla Cybertruck (2026 Refresh)",
+                highlights: [
+                    "💰 Starting: $79,990 | Range: 340 mi | 0-60: 2.6s | Towing: 11,000 lb",
+                    "Ultra-hard 30X cold-rolled stainless steel exoskeleton • 11k lb towing • 120V/240V/480V outlets in bed",
+                    "Vault bed with tonneau cover + powered frunk + rear seats that fold flat",
+                    "New 2026 Juniper refresh: improved ride, quieter cabin, 800V architecture, better efficiency",
+                    "Autopilot & Full Self-Driving hardware standard • OTA updates keep it improving for years",
+                    "The most polarizing yet capable pickup ever built — pure Tesla engineering"
+                ],
+                bestFor: "Tech enthusiasts, early adopters, and anyone who wants the ultimate statement vehicle with unmatched utility and software.",
+                challenges: "Steep learning curve for some drivers; polarizing design; service centers still expanding in rural areas; insurance can be high.",
+                comparisons: [
+                    "Vs Rivian R3X: Cybertruck wins on range, towing, and software ecosystem; R3X wins on off-road refinement and build quality feel",
+                    "Vs Ford F-150 Lightning: Tesla has better charging network and software; Lightning has more traditional truck features and dealer network",
+                    "Vs GMC Hummer EV: Cybertruck is more practical daily driver; Hummer has superior off-road articulation and luxury interior"
+                ],
+                resources: [
+                    "tesla.com/cybertruck — Configure, see real-time inventory, and book a demo drive",
+                    "2026 Cybertruck review round-up (Car and Driver, Motor Trend, Edmunds)",
+                    "Tesla referral program + current incentives and FSD transfer offers"
+                ]
+            },
+            {
+                id: "lucid-gravity",
+                name: "2. Lucid Gravity (2026 Luxury EV SUV)",
+                highlights: [
+                    "💰 Starting: $94,900 | Range: 450+ mi (EPA est.) | 0-60: 3.0s (Sapphire)",
+                    "World's most aerodynamic SUV • 113 kWh battery • 900V architecture • 300+ mi real-world highway range",
+                    "Ultra-luxurious 4K OLED dashboard, 34-speaker audio, zero-gravity front seats with massage",
+                    "Spacious 3-row seating with class-leading legroom and cargo space behind 3rd row",
+                    "Sapphire performance version: 1,200+ hp, 0-60 in 1.9s, track-ready suspension",
+                    "The Lucid Air's magic in SUV form — quietest, most efficient, most refined EV SUV on the market"
+                ],
+                bestFor: "Luxury buyers who want maximum range, space, and refinement without sacrificing performance or style.",
+                challenges: "Limited service network (expanding but still small); higher price than Tesla equivalents; some interior materials feel less premium than expected.",
+                comparisons: [
+                    "Vs Tesla Model X: Gravity has far superior range, build quality, and interior luxury; Model X wins on software, FSD, and Supercharger access",
+                    "Vs Rivian R1S: Gravity is quieter, more efficient, and more luxurious; R1S is more adventure-focused with better off-road capability",
+                    "Vs Mercedes EQS SUV: Lucid offers better range and value; Mercedes has stronger brand prestige and dealer experience"
+                ],
+                resources: [
+                    "lucidmotors.com/gravity — Virtual tour, configurator, and current lease deals",
+                    "Lucid Gravity first drive impressions (Top Gear, Automobile Magazine)",
+                    "Lucid referral program + current $7,500 federal tax credit eligibility"
+                ]
+            },
+            {
+                id: "rivian-r3x",
+                name: "3. Rivian R3X (2026 Adventure EV)",
+                highlights: [
+                    "💰 Starting: $69,900 | Range: 320 mi | 0-60: 3.0s | Ground clearance: 14.9 in",
+                    "Compact adventure EV with class-leading off-road capability • Quad-motor AWD standard",
+                    "New 2026 R3X: 14.9\" ground clearance, 35\" all-terrain tires, 1,000+ lb payload, 6,500 lb towing",
+                    "Gear Tunnel + powered tonneau + frunk + roof rails for ultimate adventure utility",
+                    "Rivian OS 3.0 with new off-road modes, live terrain mapping, and over-the-air updates",
+                    "The fun, capable, and practical adventure EV that actually feels designed for real trails and dirt roads"
+                ],
+                bestFor: "Outdoor enthusiasts, overlanders, and anyone who wants an EV that can actually go off the beaten path without compromise.",
+                challenges: "Charging network not as dense as Tesla; some build quality niggles reported on early units; higher insurance costs for adventure vehicles.",
+                comparisons: [
+                    "Vs Tesla Cybertruck: R3X is smaller, more maneuverable off-road, and more refined on pavement; Cybertruck wins on range and software polish",
+                    "Vs Ford Bronco EV (expected 2027): Rivian has head start on software and charging; Bronco will have stronger dealer support",
+                    "Vs Jeep Recon EV: R3X offers better efficiency and daily drivability; Jeep has unmatched brand heritage in off-roading"
+                ],
+                resources: [
+                    "rivian.com/r3x — Configure, see demo drive locations, and join the waitlist",
+                    "Rivian R3X off-road review (Outside Magazine, Dirt Rider)",
+                    "Rivian Adventure Network + current incentives and referral program"
+                ]
+            },
+            {
+                id: "bmw-neue-klasse",
+                name: "4. BMW Neue Klasse i3 (2026 EV)",
+                highlights: [
+                    "💰 Starting: $52,900 | Range: 370 mi | 0-60: 4.8s | 800V architecture",
+                    "All-new 2026 Neue Klasse platform • 800V charging (10-80% in 20 min) • iDrive 8.5 with new panoramic display",
+                    "Signature kidney grille reimagined as digital light signature • sporty yet practical 5-door hatchback",
+                    "M Sport package with adaptive suspension, 20\" wheels, and M-tuned steering",
+                    "New generation electric motors with 20% more efficiency and reduced rare-earth materials",
+                    "The driver's EV — sharp handling, engaging dynamics, and premium interior that feels like a true BMW"
+                ],
+                bestFor: "Enthusiast drivers who want an EV that still delivers the engaging BMW driving experience with modern tech and efficiency.",
+                challenges: "Charging network (though improving with NACS adapter); some find the new iDrive interface overwhelming; premium pricing for the segment.",
+                comparisons: [
+                    "Vs Tesla Model 3 Highland: BMW has superior build quality and driving dynamics; Tesla wins on software, range, and charging speed",
+                    "Vs Hyundai Ioniq 6: BMW offers more premium feel and brand cachet; Hyundai is better value with longer warranty",
+                    "Vs Mercedes CLA EV: BMW is more driver-focused; Mercedes is more comfort-oriented with superior ride quality"
+                ],
+                resources: [
+                    "bmwusa.com/neue-klasse — Official launch page, configurator, and test drive booking",
+                    "First drive: BMW Neue Klasse i3 (Car and Driver, Road & Track)",
+                    "BMW ConnectedDrive + current lease deals and loyalty incentives"
+                ]
+            },
+            {
+                id: "mercedes-eqs",
+                name: "5. Mercedes-Benz EQS 2026 (Electric Flagship)",
+                highlights: [
+                    "💰 Starting: $104,900 | Range: 390 mi | 0-60: 4.1s | Hyperscreen option",
+                    "MB.OS 2.0 with new AI assistant • 56-inch Hyperscreen • rear-axle steering for tight turning radius",
+                    "Ultra-luxurious cabin with Nappa leather, open-pore wood, and 4-zone climate with air purification",
+                    "New 2026 updates: improved range, faster charging (800V), and updated MBUX with better voice control",
+                    "Optional AMG Line with sportier styling and adaptive air suspension",
+                    "The ultimate electric luxury sedan — serene, tech-loaded, and unmistakably Mercedes"
+                ],
+                bestFor: "Luxury buyers who prioritize comfort, technology, brand prestige, and a serene first-class cabin experience.",
+                challenges: "Very expensive; some find the Hyperscreen distracting; service costs higher than Tesla; charging curve not the fastest.",
+                comparisons: [
+                    "Vs Lucid Air: Mercedes has stronger brand and dealer network; Lucid wins on range, efficiency, and value",
+                    "Vs BMW i7: EQS is more comfort-focused with better ride; i7 is more driver-focused with sharper handling",
+                    "Vs Audi A8 e-tron: Mercedes has the most advanced tech and Hyperscreen; Audi offers more understated elegance"
+                ],
+                resources: [
+                    "mbusa.com/eqs — Virtual showroom, configurator, and Mercedes Me connect demo",
+                    "2026 EQS review (Motor Trend, Automobile)",
+                    "Mercedes-Benz Financial + current lease specials and Certified Pre-Owned EV program"
+                ]
+            },
+            {
+                id: "porsche-macan-ev",
+                name: "6. Porsche Macan EV (2026 Performance SUV)",
+                highlights: [
+                    "💰 Starting: $78,900 | Range: 320 mi | 0-60: 3.3s (Turbo) | Top speed: 161 mph",
+                    "All-electric Macan on PPE platform • 800V architecture • up to 470 hp in Turbo trim",
+                    "Signature Porsche driving dynamics with air suspension, torque vectoring, and precise steering",
+                    "New 2026 updates: improved battery thermal management, faster charging, and updated PCM infotainment",
+                    "Sport Chrono package with launch control and track mode • optional carbon ceramic brakes",
+                    "The driver's EV SUV — blends Porsche soul with electric performance in a practical daily package"
+                ],
+                bestFor: "Performance enthusiasts who want an EV SUV that actually feels like a Porsche — sharp, engaging, and fast.",
+                challenges: "Range is the lowest in this group; expensive options add up quickly; smaller cargo space than some rivals; dealer experience varies.",
+                comparisons: [
+                    "Vs Tesla Model Y Performance: Macan is more engaging to drive and has better build quality; Tesla wins on range, software, and value",
+                    "Vs Audi Q6 e-tron: Macan has superior driving dynamics and brand prestige; Audi offers more space and better value",
+                    "Vs BMW iX M60: Porsche is more focused and driver-centric; BMW is more luxurious and tech-heavy"
+                ],
+                resources: [
+                    "porsche.com/macan-ev — Configurator, test drive locations, and current allocation status",
+                    "Porsche Macan EV first drive (Evo, Car and Driver)",
+                    "Porsche Financial Services + current lease deals and Certified Pre-Owned program"
+                ]
+            },
+            {
+                id: "hyundai-ioniq7",
+                name: "7. Hyundai Ioniq 7 (2026 Family EV SUV)",
+                highlights: [
+                    "💰 Starting: $54,900 | Range: 400+ mi | 0-60: 5.2s | 3-row seating standard",
+                    "New 2026 Ioniq 7: larger battery, improved efficiency, 800V charging (10-80% in 24 min)",
+                    "Spacious 3-row SUV with class-leading passenger volume and 3rd-row legroom",
+                    "Parametric Pixel LED lighting, dual 12.3\" screens, and new AI voice assistant",
+                    "Ioniq 5 N-inspired performance version coming late 2026 with 600+ hp",
+                    "Best value 3-row EV SUV — practical, feature-packed, and backed by 10-year/100k-mile battery warranty"
+                ],
+                bestFor: "Families needing 3-row space, great value, long warranty, and modern tech without luxury pricing.",
+                challenges: "Some interior materials feel cheaper than rivals; ride can be firm on 20\" wheels; Hyundai dealer experience varies by location.",
+                comparisons: [
+                    "Vs Tesla Model Y 7-seater: Ioniq 7 has more rear space and better 3rd-row access; Tesla has better software and Supercharger access",
+                    "Vs Kia EV9: Ioniq 7 is newer with better range and efficiency; EV9 has more premium interior and stronger brand in some markets",
+                    "Vs Volkswagen ID. Buzz: Ioniq 7 is more efficient and practical; ID. Buzz has unique retro styling and better build quality feel"
+                ],
+                resources: [
+                    "hyundaiusa.com/ioniq-7 — Configurator, current incentives, and test drive locator",
+                    "2026 Ioniq 7 review (Edmunds, Kelley Blue Book)",
+                    "Hyundai Assurance + 10-year/100,000-mile battery warranty details"
+                ]
+            },
+            {
+                id: "ford-lightning",
+                name: "8. Ford F-150 Lightning 2026",
+                highlights: [
+                    "💰 Starting: $54,990 | Range: 320 mi | 0-60: 4.0s | Towing: 10,000 lb",
+                    "2026 updates: improved range, faster charging, new Pro Power Onboard 9.6 kW, and BlueCruise hands-free highway driving",
+                    "Full-size truck capability with 5.5-ft or 6.5-ft bed options • frunk + Mega Power Frunk",
+                    "New 2026 Lariat and Platinum trims with luxury leather, 14.5\" touchscreen, and B&O audio",
+                    "FordPass app with remote start, charging scheduling, and over-the-air updates",
+                    "The most capable and practical electric truck for work, towing, and daily driving with unmatched dealer network"
+                ],
+                bestFor: "Truck buyers who need real towing/hauling capability, a dense service network, and proven truck features in EV form.",
+                challenges: "Charging curve slower than 800V competitors; range drops significantly when towing; some early build quality issues reported; higher curb weight affects handling.",
+                comparisons: [
+                    "Vs Tesla Cybertruck: Lightning has better traditional truck features, dealer network, and proven reliability; Cybertruck wins on software, range, and futuristic design",
+                    "Vs Chevrolet Silverado EV: Ford has head start, better app, and more refined on-road manners; Chevy offers more range and unique Ultium platform",
+                    "Vs Rivian R1T: Lightning is more truck-like with better towing and payload; Rivian is more premium and off-road capable"
+                ],
+                resources: [
+                    "ford.com/f-150-lightning — Build & price, current incentives, and BlueCruise subscription info",
+                    "2026 F-150 Lightning review (Truck Trend, Motor Trend)",
+                    "FordPass app + current $7,500 tax credit and home charger installation program"
+                ]
+            },
+            {
+                id: "chevy-corvette-e-ray",
+                name: "9. Chevrolet Corvette E-Ray (2026 Hybrid)",
+                highlights: [
+                    "💰 Starting: $108,900 | Combined: 655 hp | 0-60: 2.5s | Top speed: 183 mph",
+                    "Mid-engine hybrid with 6.2L LT2 V8 + front electric motor • all-wheel drive standard",
+                    "New 2026 updates: improved battery, faster electric-only mode, and updated Magnetic Ride Control",
+                    "Signature Corvette styling with new carbon-fiber aero package and 20/21\" forged wheels",
+                    "Z06-inspired widebody, carbon ceramic brakes, and track-focused suspension tuning",
+                    "The most powerful and fastest-accelerating Corvette ever — hybrid power with classic V8 sound and feel"
+                ],
+                bestFor: "Performance enthusiasts who want supercar acceleration and handling with the practicality and heritage of a Corvette.",
+                challenges: "Very expensive for a Corvette; hybrid system adds weight and complexity; limited production and long wait times; fuel economy not class-leading.",
+                comparisons: [
+                    "Vs Porsche 911 Turbo S: Corvette E-Ray is faster in a straight line and far cheaper; Porsche has superior build quality and brand prestige",
+                    "Vs Tesla Model S Plaid: E-Ray offers engaging analog driving experience and V8 soundtrack; Tesla wins on straight-line speed and tech",
+                    "Vs BMW M8 Competition: Corvette has better power-to-weight and handling pedigree; BMW offers more luxury and daily comfort"
+                ],
+                resources: [
+                    "chevrolet.com/corvette-e-ray — Configurator, allocation status, and performance specs",
+                    "2026 Corvette E-Ray first drive (Road & Track, Car and Driver)",
+                    "Chevrolet Corvette ownership experience + current incentives and Certified Pre-Owned program"
+                ]
+            },
+            {
+                id: "volvo-ex90",
+                name: "10. Volvo EX90 (2026 Electric SUV)",
+                highlights: [
+                    "💰 Starting: $76,900 | Range: 375 mi | 0-60: 4.9s | 7-passenger standard",
+                    "All-new 2026 EX90: flagship electric SUV with Google built-in, 14.5\" touchscreen, and advanced driver assistance",
+                    "Ultra-safe: 5-star Euro NCAP expected, LiDAR + 8 cameras + 5 radars, and new safety AI",
+                    "Scandinavian design with sustainable materials, Nappa leather, and 25-speaker Bowers & Wilkins audio",
+                    "New 2026 updates: improved range, faster charging, and new twin-motor performance variant",
+                    "The safest, most family-focused luxury EV SUV — built for those who value safety, sustainability, and Scandinavian design"
+                ],
+                bestFor: "Safety-conscious families who want a premium 3-row EV with top-tier driver assistance and a focus on sustainability.",
+                challenges: "Google built-in can feel limiting for some; range is good but not class-leading; some find the design conservative; service network smaller than German rivals.",
+                comparisons: [
+                    "Vs Tesla Model X: EX90 is safer and more family-friendly with better 3rd-row access; Tesla has better software and Supercharger network",
+                    "Vs Mercedes EQS SUV: Volvo offers better safety tech and more understated luxury; Mercedes has more tech and brand prestige",
+                    "Vs Rivian R1S: EX90 is more luxurious and safety-focused; Rivian is more adventure-oriented and off-road capable"
+                ],
+                resources: [
+                    "volvocars.com/ex90 — Virtual experience, configurator, and current lease deals",
+                    "2026 EX90 safety review (IIHS, Euro NCAP preview)",
+                    "Volvo Car Financial + current incentives and Recharge EV program"
+                ]
+            }
+        ];
+
+        // ==================== FOCUS TIMER (20 min test drive / research) ====================
+        function playChime() {
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gain = audioContext.createGain();
+                
+                oscillator.type = 'sine';
+                oscillator.frequency.value = 880;
+                gain.gain.value = 0.3;
+                
+                const filter = audioContext.createBiquadFilter();
+                filter.type = 'lowpass';
+                filter.frequency.value = 1200;
+                
+                oscillator.connect(filter);
+                filter.connect(gain);
+                gain.connect(audioContext.destination);
+                
+                oscillator.start();
+                
+                setTimeout(() => {
+                    gain.gain.linearRampToValueAtTime(0.001, audioContext.currentTime + 0.4);
+                    setTimeout(() => oscillator.stop(), 500);
+                }, 150);
+            } catch (e) {}
+        }
+
+        function startFocusTimer() {
+            stopFocusTimer();
+            playChime();
+            focusInterval = setInterval(() => {
+                playChime();
+            }, 1200000); // 20 minutes
+        }
+
+        function stopFocusTimer() {
+            if (focusInterval) {
+                clearInterval(focusInterval);
+                focusInterval = null;
+            }
+        }
+
+        function toggleFocusTimer() {
+            const toggle = document.getElementById('timer-toggle');
+            if (toggle.checked) {
+                startFocusTimer();
+            } else {
+                stopFocusTimer();
+            }
+        }
+
+        // ==================== LOAD & RENDER ====================
+        function loadTopic() {
+            const select = document.getElementById('topic-select');
+            const car = cars.find(c => c.id === select.value);
+            if (!car) return;
+
+            currentTopic = car;
+            currentStep = 0;
+
+            document.getElementById('topic-name').textContent = car.name;
+            renderHighlights(car);
+            showInsights(car);
+            showComparisons(car);
+            showResources(car);
+        }
+
+        function renderHighlights(car) {
+            const container = document.getElementById('steps-list');
+            container.innerHTML = '';
+
+            car.highlights.forEach((highlight, index) => {
+                const div = document.createElement('div');
+                div.id = `step-${index}`;
+                
+                let classes = `flex items-start gap-4 p-4 rounded-2xl border car-row `;
+                
+                if (index < currentStep) classes += 'bg-emerald-900/30 border-emerald-500';
+                else if (index === currentStep) classes += 'bg-slate-800 border-cyan-400 ring-2 ring-cyan-400';
+                else classes += 'bg-slate-800 border-slate-700';
+                
+                div.className = classes;
+
+                let content = highlight;
+                if (highlight.includes('💰') || highlight.includes('Starting') || highlight.includes('Range')) {
+                    content = `<span class="font-bold text-cyan-400 text-lg">${highlight}</span>`;
+                }
+
+                div.innerHTML = `
+                    <div class="flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-2xl text-sm font-bold
+                        ${index < currentStep ? 'bg-emerald-500 text-white' : 'bg-slate-700 text-slate-300'}">
+                        ${index + 1}
+                    </div>
+                    <div class="flex-1 pt-0.5 text-sm leading-tight">
+                        ${content}
+                    </div>
+                `;
+
+                if (index === currentStep) {
+                    const nextBtn = document.createElement('button');
+                    nextBtn.className = 'ml-2 px-5 py-2 bg-cyan-500 active:bg-cyan-600 text-xs font-bold text-slate-900 rounded-2xl whitespace-nowrap';
+                    nextBtn.textContent = 'DONE';
+                    nextBtn.onclick = () => completeStep(index);
+                    div.appendChild(nextBtn);
+                }
+
+                container.appendChild(div);
+            });
+
+            setTimeout(() => {
+                const currentEl = document.getElementById(`step-${currentStep}`);
+                if (currentEl) currentEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 100);
+        }
+
+        function completeStep(index) {
+            if (index !== currentStep) return;
+            currentStep++;
+            renderHighlights(currentTopic);
+        }
+
+        function nextStepManual() {
+            if (currentStep < currentTopic.highlights.length) {
+                currentStep++;
+                renderHighlights(currentTopic);
+            }
+        }
+
+        function resetSteps() {
+            currentStep = 0;
+            renderHighlights(currentTopic);
+        }
+
+        function showInsights(car) {
+            document.getElementById('next-steps').textContent = "Book test drives at multiple dealers. Check real-world range on sites like Recurrent or ABRP. Calculate total cost of ownership including insurance, charging, and maintenance. Read owner forums for real-world feedback.";
+            document.getElementById('best-for').textContent = car.bestFor;
+            document.getElementById('challenges').textContent = car.challenges;
+            document.getElementById('insights').classList.remove('hidden');
+        }
+
+        function showComparisons(car) {
+            const grid = document.getElementById('comparisons-grid');
+            grid.innerHTML = car.comparisons.map(item => `
+                <div class="bg-slate-900 border border-slate-700 rounded-3xl p-5">
+                    <div class="text-sm text-slate-300">${item}</div>
+                </div>
+            `).join('');
+        }
+
+        function showResources(car) {
+            const container = document.getElementById('resources-list');
+            container.innerHTML = car.resources.map(item => `
+                <div class="flex items-start gap-3">
+                    <i class="fa-solid fa-link text-cyan-400 mt-1"></i>
+                    <div class="text-sm text-slate-300">${item}</div>
+                </div>
+            `).join('');
+        }
+
+        function init() {
+            const select = document.getElementById('topic-select');
+            cars.forEach(car => {
+                const option = document.createElement('option');
+                option.value = car.id;
+                option.textContent = car.name;
+                select.appendChild(option);
+            });
+
+            // Load first car by default
+            select.value = cars[0].id;
+            loadTopic();
+
+            console.log('%c[AE Notebook] Top 10 Cars of 2026 ready! ⚡🚗', 'color:#22d3ee');
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>

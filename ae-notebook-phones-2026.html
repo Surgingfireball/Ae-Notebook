@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AE Notebook • Top Phones 2026</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        body { font-family: 'Inter', system_ui, sans-serif; }
+        .medieval-font { font-family: 'Playfair Display', Georgia, serif; }
+        .aoe-bg { background: linear-gradient(#0f172a, #1e2937); }
+        .gold-text { color: #f4c95d; }
+        .touch-target { min-height: 52px; min-width: 52px; }
+        .section-header { font-size: 1.75rem; line-height: 1.1; }
+        @media (max-width: 640px) { .section-header { font-size: 1.5rem; } }
+        #steps-list { scroll-behavior: smooth; }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-200 aoe-bg">
+    <!-- Navbar -->
+    <nav class="bg-slate-900 border-b border-slate-700 sticky top-0 z-50">
+        <div class="px-4">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center gap-x-3">
+                    <div class="w-9 h-9 bg-gradient-to-br from-amber-400 to-orange-500 rounded-2xl flex items-center justify-center">
+                        <i class="fa-solid fa-mobile-alt text-slate-900 text-2xl"></i>
+                    </div>
+                    <div class="flex items-baseline">
+                        <span id="game-title" class="text-2xl font-bold medieval-font tracking-tight">AE Notebook</span>
+                    </div>
+                </div>
+                
+                <div class="px-4 py-1.5 text-sm font-bold rounded-3xl bg-emerald-500 text-white flex items-center gap-x-2">
+                    <i class="fa-solid fa-mobile-alt"></i>
+                    <span>2026 Phones</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <div class="px-5 pt-10 pb-8 text-center">
+        <div class="inline-flex items-center gap-x-2 bg-slate-800 px-3 py-1 rounded-3xl mb-5 text-xs">
+            <span class="text-emerald-400">🔥</span>
+            <span id="season-text">Top 10 Smartphones of 2026 • Updated Today</span>
+        </div>
+        
+        <!-- Research Timer Toggle -->
+        <div class="flex justify-center mb-8">
+            <div class="bg-slate-900 border border-slate-700 rounded-3xl px-5 py-3 flex items-center gap-x-4">
+                <div class="flex items-center gap-x-2">
+                    <i class="fa-solid fa-bell text-amber-400"></i>
+                    <span id="timer-label" class="font-medium">Research Timer <span class="text-xs text-slate-400">(25min)</span></span>
+                </div>
+                <label class="relative inline-flex items-center cursor-pointer">
+                    <input type="checkbox" id="timer-toggle" class="sr-only peer" onchange="toggleFocusTimer()">
+                    <div class="w-11 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber-500"></div>
+                </label>
+            </div>
+        </div>
+    </div>
+
+    <!-- Phone Highlights Section -->
+    <div id="steps-section" class="px-5 pb-12">
+        <div class="flex items-center justify-between mb-5">
+            <div>
+                <span class="text-amber-400 text-xs font-bold tracking-widest">2026 BUYER'S GUIDE</span>
+                <h2 class="section-header font-bold">Top 10 Smartphones</h2>
+            </div>
+        </div>
+        
+        <div class="mb-4">
+            <select id="topic-select" onchange="loadTopic()" class="w-full bg-slate-800 border border-slate-700 text-white px-4 py-3.5 rounded-3xl text-base focus:outline-none"></select>
+        </div>
+        
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl p-5 mb-4">
+            <div class="flex items-center justify-between mb-3 px-1">
+                <span class="font-semibold text-sm">HIGHLIGHTS</span>
+            </div>
+            
+            <div id="topic-name" class="text-amber-400 font-bold text-lg mb-3 px-1"></div>
+            <div id="steps-list" class="space-y-2 max-h-[380px] overflow-y-auto pr-1"></div>
+            
+            <div class="mt-4 pt-4 border-t border-slate-700 flex gap-x-3">
+                <button onclick="resetSteps()" class="flex-1 touch-target py-3.5 bg-slate-700 active:bg-slate-600 rounded-3xl text-sm font-medium">Reset</button>
+                <button onclick="nextStepManual()" class="flex-1 touch-target py-3.5 bg-amber-500 active:bg-amber-600 text-slate-900 font-bold rounded-3xl text-sm">Mark Current Done</button>
+            </div>
+        </div>
+
+        <div id="insights" class="bg-slate-900 border border-slate-700 rounded-3xl p-5 hidden">
+            <div class="font-semibold text-sm mb-3">KEY INSIGHTS</div>
+            <div class="space-y-3 text-sm">
+                <div>
+                    <span class="font-medium text-amber-400">After Buying:</span>
+                    <p id="next-steps" class="text-slate-300 mt-1"></p>
+                </div>
+                <div class="flex gap-4">
+                    <div class="flex-1">
+                        <span class="font-medium text-emerald-400">Best For:</span>
+                        <p id="best-for" class="text-slate-300 mt-1"></p>
+                    </div>
+                    <div class="flex-1">
+                        <span class="font-medium text-red-400">Challenges:</span>
+                        <p id="challenges" class="text-slate-300 mt-1"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Comparisons -->
+    <div class="px-5 pb-12">
+        <div class="mb-5">
+            <span class="text-amber-400 text-xs font-bold tracking-widest">BUYER TIPS</span>
+            <h2 class="section-header font-bold">Quick Comparisons</h2>
+        </div>
+        <div id="comparisons-grid" class="grid grid-cols-1 gap-3"></div>
+    </div>
+
+    <!-- Resources -->
+    <div class="px-5 pb-16">
+        <div class="mb-5">
+            <span class="text-amber-400 text-xs font-bold tracking-widest">RESOURCES</span>
+            <h2 class="section-header font-bold">Where to Buy & Learn More</h2>
+        </div>
+        
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl p-5">
+            <div id="resources-list" class="space-y-3 text-sm"></div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="px-5 pb-8">
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl p-5 text-center">
+            <p class="text-sm text-slate-400 leading-relaxed">
+                Choosing the right smartphone in 2026 is about matching your lifestyle — photography, gaming, battery life, or ecosystem. Test in-store, read real-world reviews, and consider trade-in deals. The best phone is the one that fits your daily needs, not just the highest spec sheet.
+            </p>
+        </div>
+    </footer>
+
+    <footer class="text-center text-xs text-slate-500 py-6 border-t border-slate-800">
+        Created by <span class="text-amber-400">@Surgingfireball</span> with Grok 4.3 beta 2026
+    </footer>
+
+    <script>
+        let currentTopic = null;
+        let currentStep = 0;
+        let focusInterval = null;
+
+        // ==================== TOP 10 PHONES 2026 DATA ====================
+        const phones = [
+            {
+                id: "iphone18",
+                name: "1. Apple iPhone 18 Pro Max",
+                highlights: [
+                    "💰 Starting Price: $1,499",
+                    "6.9\" 120Hz LTPO OLED • 3000 nits peak brightness",
+                    "A20 Bionic chip • 16GB RAM • up to 1TB storage",
+                    "48MP triple camera system • 8K video • advanced LiDAR",
+                    "5000mAh battery • 45W charging • up to 2 days real-world use"
+                ],
+                bestFor: "Best overall iOS experience, professional video creators, Apple ecosystem users, and those who want the most polished software.",
+                challenges: "Premium pricing, no major design changes from previous generation, heavy for extended one-handed use.",
+                comparisons: [
+                    "iOS vs Android: iPhone leads in video recording, long-term software support (7+ years), and seamless ecosystem integration",
+                    "Battery life: iPhone 18 Pro Max tops the chart with intelligent power management and 45W fast charging",
+                    "Camera: Best-in-class computational photography and cinematic 8K video capabilities"
+                ],
+                resources: [
+                    "apple.com/iphone-18-pro — Official pre-order and trade-in offers",
+                    "2026 iOS 19 AI features and Apple Intelligence updates",
+                    "Best MagSafe cases and accessories for the iPhone 18 series"
+                ]
+            },
+            {
+                id: "s27ultra",
+                name: "2. Samsung Galaxy S27 Ultra",
+                highlights: [
+                    "💰 Starting Price: $1,399",
+                    "6.8\" 144Hz Dynamic AMOLED 2X • S Pen included",
+                    "Snapdragon 8 Gen 5 • 16GB RAM • 1TB storage option",
+                    "200MP main + 50MP periscope telephoto • 8K video",
+                    "5500mAh battery • 65W wired + 15W wireless charging"
+                ],
+                bestFor: "Power users who want S Pen productivity, excellent zoom cameras, and the most feature-packed Android experience.",
+                challenges: "Bloatware in some regions, expensive accessories, curved screen can be fragile.",
+                comparisons: [
+                    "Android flagships: S27 Ultra wins on S Pen productivity, zoom camera (100x Space Zoom), and customization options",
+                    "Battery & charging: 65W fast charging + wireless charging makes it one of the fastest in the lineup",
+                    "Display: Brightest and smoothest 144Hz panel with anti-reflective coating"
+                ],
+                resources: [
+                    "samsung.com/galaxy-s27-ultra — Trade-in deals and Galaxy AI features",
+                    "2026 Galaxy AI and DeX productivity guide",
+                    "Best S Pen cases and screen protectors for S27 Ultra"
+                ]
+            },
+            {
+                id: "pixel11",
+                name: "3. Google Pixel 11 Pro",
+                highlights: [
+                    "💰 Starting Price: $999 (best value flagship)",
+                    "6.7\" 120Hz OLED • 10 years of OS + security updates",
+                    "Tensor G6 chip • 12GB RAM • clean Android experience",
+                    "50MP triple camera with best-in-class computational photography",
+                    "4700mAh battery • 30W charging • excellent battery optimization"
+                ],
+                bestFor: "Photography enthusiasts, AI lovers, and anyone who wants pure Android with the best software support and camera AI.",
+                challenges: "Tensor chip runs warmer than Snapdragon, average charging speed, limited availability in some markets.",
+                comparisons: [
+                    "Camera AI: Pixel 11 Pro still leads in natural colors, Magic Editor, and real-time AI photo tools",
+                    "Software: Cleanest Android with longest support (10 years) and exclusive AI features",
+                    "Value: Best price-to-performance ratio among 2026 flagships"
+                ],
+                resources: [
+                    "store.google.com/pixel-11-pro — Official store and trade-in program",
+                    "2026 Pixel AI features and Google Photos tips",
+                    "Best Pixel accessories and cases for 2026"
+                ]
+            },
+            {
+                id: "oneplus14",
+                name: "4. OnePlus 14 Pro",
+                highlights: [
+                    "💰 Starting Price: $899 (best value flagship)",
+                    "6.8\" 144Hz AMOLED • 1ms response time",
+                    "Snapdragon 8 Gen 5 • 16GB RAM • ultra-fast performance",
+                    "50MP Hasselblad-tuned triple camera • natural colors",
+                    "5400mAh battery • 100W charging (full charge in ~25 min)"
+                ],
+                bestFor: "Speed demons, gamers, and users who want flagship specs at a more accessible price with lightning-fast charging.",
+                challenges: "Camera not as refined as Pixel or iPhone in low light, OxygenOS has some bloat in certain regions.",
+                comparisons: [
+                    "Charging speed: 100W wired charging is the fastest among major flagships in 2026",
+                    "Performance: Matches or beats Samsung and iPhone in benchmarks at lower price",
+                    "Display: One of the smoothest 144Hz panels with excellent touch sampling"
+                ],
+                resources: [
+                    "oneplus.com/14-pro — Current promotions and trade-in offers",
+                    "2026 OnePlus OxygenOS 16 features and gaming tips",
+                    "Best screen protectors and cases for OnePlus 14 series"
+                ]
+            },
+            {
+                id: "xiaomi15",
+                name: "5. Xiaomi 15 Ultra",
+                highlights: [
+                    "💰 Starting Price: $1,099",
+                    "6.8\" 144Hz Micro-OLED • Leica co-engineered cameras",
+                    "Snapdragon 8 Gen 5 Elite • 16GB RAM",
+                    "200MP main + 50MP 5x periscope • professional photography tools",
+                    "6000mAh battery • 120W charging • wireless charging"
+                ],
+                bestFor: "Photography enthusiasts who want Leica color science, massive battery, and pro-level manual controls at flagship price.",
+                challenges: "Global availability and software support still lag behind Samsung/Google, HyperOS has learning curve.",
+                comparisons: [
+                    "Camera hardware: Largest sensors and best zoom capabilities in 2026 Android lineup",
+                    "Battery life: 6000mAh + efficient chip delivers class-leading endurance",
+                    "Charging: 120W wired is among the fastest available"
+                ],
+                resources: [
+                    "mi.com/xiaomi-15-ultra — Global launch info and accessories",
+                    "Leica camera tips and 2026 photography guide",
+                    "Best power banks and cases for Xiaomi 15 Ultra"
+                ]
+            },
+            {
+                id: "oppo9",
+                name: "6. Oppo Find X9 Pro",
+                highlights: [
+                    "💰 Starting Price: $1,199",
+                    "6.8\" 120Hz LTPO AMOLED • 3D curved display",
+                    "Dimensity 9500 • 16GB RAM • premium build",
+                    "50MP triple camera with Hasselblad tuning • excellent low light",
+                    "5800mAh battery • 80W charging • fast wireless"
+                ],
+                bestFor: "Users who want a beautiful curved display, excellent cameras, and a premium Chinese flagship experience.",
+                challenges: "ColorOS has regional differences, availability outside Asia is limited, software updates slower than Pixel.",
+                comparisons: [
+                    "Display: One of the most beautiful curved screens with excellent brightness",
+                    "Camera: Hasselblad color science rivals Xiaomi and Vivo",
+                    "Build quality: Premium materials and IP68 rating at competitive price"
+                ],
+                resources: [
+                    "oppo.com/find-x9-pro — Global availability and trade-in",
+                    "2026 ColorOS features and camera tutorial",
+                    "Best cases for Find X9 Pro"
+                ]
+            },
+            {
+                id: "vivo200",
+                name: "7. Vivo X200 Pro",
+                highlights: [
+                    "💰 Starting Price: $1,099",
+                    "6.7\" 120Hz AMOLED • Zeiss optics partnership",
+                    "Dimensity 9500 • 12GB RAM • compact flagship",
+                    "50MP ZEISS triple camera • exceptional portrait mode",
+                    "5500mAh battery • 90W charging • compact size"
+                ],
+                bestFor: "Photography lovers who prioritize Zeiss color science, compact size, and excellent portrait photography.",
+                challenges: "FuntouchOS/OS 15 has some bloat, global software support shorter than Google/Samsung, less known brand.",
+                comparisons: [
+                    "Portrait photography: ZEISS tuning delivers the most natural skin tones and bokeh",
+                    "Compact design: Smaller than most 2026 flagships while keeping large battery",
+                    "Camera consistency: Excellent across all lighting conditions"
+                ],
+                resources: [
+                    "vivo.com/x200-pro — Global models and accessories",
+                    "ZEISS camera tips and 2026 portrait photography guide",
+                    "Best cases and screen protectors for X200 Pro"
+                ]
+            },
+            {
+                id: "sony1viii",
+                name: "8. Sony Xperia 1 VIII",
+                highlights: [
+                    "💰 Starting Price: $1,599 (premium camera phone)",
+                    "6.5\" 120Hz 4K OLED • professional display tools",
+                    "Snapdragon 8 Gen 5 • 12GB RAM • pro audio features",
+                    "48MP triple camera with real-time LUTs and manual controls",
+                    "5000mAh battery • 30W charging • headphone jack"
+                ],
+                bestFor: "Professional photographers, videographers, and audiophiles who want manual camera controls and 4K display.",
+                challenges: "Very expensive, average battery life, limited app optimization for 4K display, niche audience.",
+                comparisons: [
+                    "Pro camera tools: Only phone with real-time LUTs, manual exposure, and pro video modes",
+                    "Display: True 4K 120Hz panel is unmatched for content creators",
+                    "Audio: 3.5mm jack + high-res audio support for audiophiles"
+                ],
+                resources: [
+                    "sony.com/xperia-1-viii — Professional camera features guide",
+                    "2026 Xperia camera and video production tips",
+                    "Best accessories for Xperia 1 series"
+                ]
+            },
+            {
+                id: "rog9",
+                name: "9. Asus ROG Phone 9 Pro",
+                highlights: [
+                    "💰 Starting Price: $1,299 (gaming flagship)",
+                    "6.8\" 165Hz AMOLED • 1ms response • 720Hz touch sampling",
+                    "Snapdragon 8 Gen 5 • 16GB RAM • gaming-optimized cooling",
+                    "50MP main camera • shoulder triggers • RGB lighting",
+                    "6000mAh battery • 65W charging • massive battery"
+                ],
+                bestFor: "Mobile gamers who want the highest refresh rate, shoulder triggers, and best cooling for long gaming sessions.",
+                challenges: "Gaming-focused design not for everyone, expensive, average daily camera performance, heavy.",
+                comparisons: [
+                    "Gaming performance: Highest refresh rate + best cooling = smoothest gameplay in 2026",
+                    "Battery for gaming: 6000mAh easily lasts 8+ hours of intensive gaming",
+                    "Controls: Physical shoulder triggers give console-like experience"
+                ],
+                resources: [
+                    "rog.asus.com/rog-phone-9-pro — Gaming accessories and Armoury Crate guide",
+                    "2026 mobile gaming tips and esports settings",
+                    "Best gaming cases and cooling accessories"
+                ]
+            },
+            {
+                id: "nothing3",
+                name: "10. Nothing Phone (3) Pro",
+                highlights: [
+                    "💰 Starting Price: $699 (best budget flagship)",
+                    "6.7\" 120Hz OLED • unique Glyph interface",
+                    "Dimensity 8400 • 8GB RAM • clean Nothing OS",
+                    "50MP dual camera • excellent value photography",
+                    "5000mAh battery • 45W charging • wireless charging"
+                ],
+                bestFor: "Budget-conscious buyers who want premium design, clean software, and unique Glyph notification system.",
+                challenges: "Mid-range processor (not as powerful as flagships), average low-light camera, limited telephoto.",
+                comparisons: [
+                    "Value king: Best specs per dollar in 2026 — flagship features at mid-range price",
+                    "Design: Unique transparent back with Glyph lights stands out from the crowd",
+                    "Software: Cleanest Android experience with 4+ years of updates"
+                ],
+                resources: [
+                    "nothing.tech/phone-3-pro — Current deals and Glyph customization",
+                    "2026 Nothing OS features and tips",
+                    "Best cases and screen protectors for Phone (3) series"
+                ]
+            }
+        ];
+
+        // ==================== FOCUS TIMER ====================
+        function playChime() {
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gain = audioContext.createGain();
+                
+                oscillator.type = 'sine';
+                oscillator.frequency.value = 880;
+                gain.gain.value = 0.3;
+                
+                const filter = audioContext.createBiquadFilter();
+                filter.type = 'lowpass';
+                filter.frequency.value = 1200;
+                
+                oscillator.connect(filter);
+                filter.connect(gain);
+                gain.connect(audioContext.destination);
+                
+                oscillator.start();
+                
+                setTimeout(() => {
+                    gain.gain.linearRampToValueAtTime(0.001, audioContext.currentTime + 0.4);
+                    setTimeout(() => oscillator.stop(), 500);
+                }, 150);
+            } catch (e) {}
+        }
+
+        function startFocusTimer() {
+            stopFocusTimer();
+            playChime();
+            focusInterval = setInterval(() => {
+                playChime();
+            }, 1500000); // 25 minutes
+        }
+
+        function stopFocusTimer() {
+            if (focusInterval) {
+                clearInterval(focusInterval);
+                focusInterval = null;
+            }
+        }
+
+        function toggleFocusTimer() {
+            const toggle = document.getElementById('timer-toggle');
+            if (toggle.checked) {
+                startFocusTimer();
+            } else {
+                stopFocusTimer();
+            }
+        }
+
+        // ==================== LOAD & RENDER ====================
+        function loadTopic() {
+            const select = document.getElementById('topic-select');
+            const phone = phones.find(p => p.id === select.value);
+            if (!phone) return;
+
+            currentTopic = phone;
+            currentStep = 0;
+
+            document.getElementById('topic-name').textContent = phone.name;
+            renderHighlights(phone);
+            showInsights(phone);
+            showComparisons(phone);
+            showResources(phone);
+        }
+
+        function renderHighlights(phone) {
+            const container = document.getElementById('steps-list');
+            container.innerHTML = '';
+
+            phone.highlights.forEach((highlight, index) => {
+                const div = document.createElement('div');
+                div.id = `step-${index}`;
+                
+                let classes = `flex items-start gap-4 p-4 rounded-2xl border `;
+                
+                if (index < currentStep) classes += 'bg-emerald-900/30 border-emerald-500';
+                else if (index === currentStep) classes += 'bg-slate-800 border-amber-400 ring-2 ring-amber-400';
+                else classes += 'bg-slate-800 border-slate-700';
+                
+                div.className = classes;
+
+                // Make price lines stand out
+                let content = highlight;
+                if (highlight.includes('💰') || highlight.includes('Price')) {
+                    content = `<span class="font-bold text-amber-400 text-lg">${highlight}</span>`;
+                }
+
+                div.innerHTML = `
+                    <div class="flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-2xl text-sm font-bold
+                        ${index < currentStep ? 'bg-emerald-500 text-white' : 'bg-slate-700 text-slate-300'}">
+                        ${index + 1}
+                    </div>
+                    <div class="flex-1 pt-0.5 text-sm leading-tight">
+                        ${content}
+                    </div>
+                `;
+
+                if (index === currentStep) {
+                    const nextBtn = document.createElement('button');
+                    nextBtn.className = 'ml-2 px-5 py-2 bg-amber-500 active:bg-amber-600 text-xs font-bold text-slate-900 rounded-2xl whitespace-nowrap';
+                    nextBtn.textContent = 'DONE';
+                    nextBtn.onclick = () => completeStep(index);
+                    div.appendChild(nextBtn);
+                }
+
+                container.appendChild(div);
+            });
+
+            setTimeout(() => {
+                const currentEl = document.getElementById(`step-${currentStep}`);
+                if (currentEl) currentEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 100);
+        }
+
+        function completeStep(index) {
+            if (index !== currentStep) return;
+            currentStep++;
+            renderHighlights(currentTopic);
+        }
+
+        function nextStepManual() {
+            if (currentStep < currentTopic.highlights.length) {
+                currentStep++;
+                renderHighlights(currentTopic);
+            }
+        }
+
+        function resetSteps() {
+            currentStep = 0;
+            renderHighlights(currentTopic);
+        }
+
+        function showInsights(phone) {
+            document.getElementById('next-steps').textContent = "Research thoroughly, compare real-world battery tests, and check trade-in values before purchasing.";
+            document.getElementById('best-for').textContent = phone.bestFor;
+            document.getElementById('challenges').textContent = phone.challenges;
+            document.getElementById('insights').classList.remove('hidden');
+        }
+
+        function showComparisons(phone) {
+            const grid = document.getElementById('comparisons-grid');
+            grid.innerHTML = phone.comparisons.map(item => `
+                <div class="bg-slate-900 border border-slate-700 rounded-3xl p-5">
+                    <div class="text-sm text-slate-300">${item}</div>
+                </div>
+            `).join('');
+        }
+
+        function showResources(phone) {
+            const container = document.getElementById('resources-list');
+            container.innerHTML = phone.resources.map(item => `
+                <div class="flex items-start gap-3">
+                    <i class="fa-solid fa-link text-amber-400 mt-1"></i>
+                    <div class="text-sm text-slate-300">${item}</div>
+                </div>
+            `).join('');
+        }
+
+        function init() {
+            const select = document.getElementById('topic-select');
+            phones.forEach(phone => {
+                const option = document.createElement('option');
+                option.value = phone.id;
+                option.textContent = phone.name;
+                select.appendChild(option);
+            });
+
+            // Load first phone by default
+            select.value = phones[0].id;
+            loadTopic();
+
+            console.log('%c[AE Notebook] Top 10 Phones of 2026 ready!', 'color:#64748b');
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>

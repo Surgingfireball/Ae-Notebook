@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AE Notebook • Mobile</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        body { font-family: 'Inter', system_ui, sans-serif; }
+        .medieval-font { font-family: 'Playfair Display', Georgia, serif; }
+        .aoe-bg { background: linear-gradient(#0f172a, #1e2937); }
+        .gold-text { color: #f4c95d; }
+        .touch-target { min-height: 52px; min-width: 52px; }
+        .section-header { font-size: 1.75rem; line-height: 1.1; }
+        @media (max-width: 640px) { .section-header { font-size: 1.5rem; } }
+        #build-steps { scroll-behavior: smooth; }
+        .game-toggle { transition: all 0.2s ease; }
+        .game-toggle.active { background: #f4c95d; color: #0f172a; }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-200 aoe-bg">
+    <!-- Navbar -->
+    <nav class="bg-slate-900 border-b border-slate-700 sticky top-0 z-50">
+        <div class="px-4">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center gap-x-3">
+                    <div class="w-9 h-9 bg-gradient-to-br from-amber-400 to-orange-500 rounded-2xl flex items-center justify-center">
+                        <i class="fa-solid fa-dragon text-slate-900 text-2xl"></i>
+                    </div>
+                    <div class="flex items-baseline">
+                        <span id="game-title" class="text-2xl font-bold medieval-font tracking-tight">AE Notebook</span>
+                    </div>
+                </div>
+                
+                <div class="flex items-center bg-slate-800 rounded-3xl p-1">
+                    <button id="toggle-aoe4" onclick="switchGame('aoe4')" class="game-toggle active px-4 py-1.5 text-sm font-bold rounded-3xl">AOE4</button>
+                    <button id="toggle-aoe2" onclick="switchGame('aoe2')" class="game-toggle px-4 py-1.5 text-sm font-bold rounded-3xl">AOE2 DE</button>
+                </div>
+                
+                <button id="mobile-menu-btn" class="md:hidden w-11 h-11 flex items-center justify-center text-xl">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <div class="px-5 pt-10 pb-8 text-center">
+        <div class="inline-flex items-center gap-x-2 bg-slate-800 px-3 py-1 rounded-3xl mb-5 text-xs">
+            <span class="text-emerald-400">🔥</span>
+            <span id="season-text">Season 9 Meta • Updated Today</span>
+        </div>
+        
+        <!-- Villager Reminder Toggle -->
+        <div class="flex justify-center mb-8">
+            <div class="bg-slate-900 border border-slate-700 rounded-3xl px-5 py-3 flex items-center gap-x-4">
+                <div class="flex items-center gap-x-2">
+                    <i class="fa-solid fa-bell text-amber-400"></i>
+                    <span id="villager-label" class="font-medium">Villager Reminder <span class="text-xs text-slate-400">(33.3s)</span></span>
+                </div>
+                <label class="relative inline-flex items-center cursor-pointer">
+                    <input type="checkbox" id="villager-toggle" class="sr-only peer" onchange="toggleVillagerReminder()">
+                    <div class="w-11 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber-500"></div>
+                </label>
+            </div>
+        </div>
+    </div>
+
+    <!-- Build Orders -->
+    <div id="build-orders" class="px-5 pb-12">
+        <div class="flex items-center justify-between mb-5">
+            <div>
+                <span class="text-amber-400 text-xs font-bold tracking-widest">CORE SKILL</span>
+                <h2 class="section-header font-bold">Build Order Trainer</h2>
+            </div>
+        </div>
+        
+        <div class="mb-4">
+            <select id="civ-select" onchange="loadBuildOrder()" class="w-full bg-slate-800 border border-slate-700 text-white px-4 py-3.5 rounded-3xl text-base focus:outline-none"></select>
+        </div>
+        
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl p-5 mb-4">
+            <div class="flex items-center justify-between mb-3 px-1">
+                <span class="font-semibold text-sm">STEPS</span>
+            </div>
+            
+            <div id="build-name" class="text-amber-400 font-bold text-lg mb-3 px-1"></div>
+            <div id="build-steps" class="space-y-2 max-h-[380px] overflow-y-auto pr-1"></div>
+            
+            <div class="mt-4 pt-4 border-t border-slate-700 flex gap-x-3">
+                <button onclick="resetBuildOrder()" class="flex-1 touch-target py-3.5 bg-slate-700 active:bg-slate-600 rounded-3xl text-sm font-medium">Reset</button>
+                <button onclick="nextStepManual()" class="flex-1 touch-target py-3.5 bg-amber-500 active:bg-amber-600 text-slate-900 font-bold rounded-3xl text-sm">Mark Current Done</button>
+            </div>
+        </div>
+
+        <div id="strategy-notes" class="bg-slate-900 border border-slate-700 rounded-3xl p-5 hidden">
+            <div class="font-semibold text-sm mb-3">STRATEGY NOTES</div>
+            <div class="space-y-3 text-sm">
+                <div>
+                    <span class="font-medium text-amber-400">After the Build:</span>
+                    <p id="next-steps" class="text-slate-300 mt-1"></p>
+                </div>
+                <div class="flex gap-4">
+                    <div class="flex-1">
+                        <span class="font-medium text-emerald-400">Strong Against:</span>
+                        <p id="strong-against" class="text-slate-300 mt-1"></p>
+                    </div>
+                    <div class="flex-1">
+                        <span class="font-medium text-red-400">Weak Against:</span>
+                        <p id="weak-against" class="text-slate-300 mt-1"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Counters -->
+    <div id="counters" class="px-5 pb-12">
+        <div class="mb-5">
+            <span class="text-amber-400 text-xs font-bold tracking-widest">KNOWLEDGE</span>
+            <h2 class="section-header font-bold">Quick Counters</h2>
+            <p id="counters-subtitle" class="text-xs text-slate-400 mt-1"></p>
+        </div>
+        <div id="counters-grid" class="grid grid-cols-1 gap-3"></div>
+    </div>
+
+    <!-- Maps -->
+    <div id="maps" class="px-5 pb-16">
+        <div class="mb-5">
+            <span class="text-amber-400 text-xs font-bold tracking-widest">MAP KNOWLEDGE</span>
+            <h2 class="section-header font-bold">Maps <span id="map-count"></span></h2>
+        </div>
+        
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl p-5">
+            <select id="map-select" onchange="showMapInfo()" class="w-full bg-slate-800 border border-slate-700 text-white px-4 py-3.5 rounded-3xl text-base focus:outline-none mb-4"></select>
+            
+            <div id="map-info" class="hidden">
+                <div class="font-bold text-lg mb-2" id="map-name"></div>
+                <div class="text-sm text-slate-300" id="map-description"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- New Footer -->
+    <footer class="px-5 pb-8">
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl p-5 text-center">
+            <p class="text-sm text-slate-400 leading-relaxed">
+                Age of Empires is a true esport, and real skill improvement goes far beyond simply memorizing build orders. Consistent daily exercise, combined with quality sleep and healthy eating, will help you progress the fastest and perform at your peak.
+            </p>
+        </div>
+    </footer>
+
+    <footer class="text-center text-xs text-slate-500 py-6 border-t border-slate-800">
+        Created by <span class="text-amber-400">@Surgingfireball</span> with Grok 4.3 beta 2026
+    </footer>
+
+    <script>
+        let currentGame = 'aoe4';
+        let villagerInterval = null;
+        
+        // ==================== AOE4 DATA ====================
+        const aoe4Data = {
+            title: "AE Notebook",
+            season: "Season 9 Meta • Updated Today",
+            mapCount: "(66 Total)",
+            countersSubtitle: "Based on official AOE4 counter chart",
+            
+            civs: [
+                { value: "abbasid", name: "🇸🇦 Abbasid Dynasty – Golden Age" },
+                { value: "ayyubids", name: "🇪🇬 Ayyubids – Camel Archer" },
+                { value: "byzantines", name: "🇬🇷 Byzantines – Varangian Guard" },
+                { value: "chinese", name: "🇨🇳 Chinese – Fast Military" },
+                { value: "delhi", name: "🇮🇳 Delhi Sultanate – Scholar Rush" },
+                { value: "english", name: "🇬🇧 English – Feudal Rush" },
+                { value: "french", name: "🇫🇷 French – Knight Rush" },
+                { value: "horde", name: "🇲🇳 Golden Horde – Horse Archer" },
+                { value: "hre", name: "🇩🇪 Holy Roman Empire – Prelate Castle" },
+                { value: "lancaster", name: "🏴󠁧󠁢󠁥󠁮󠁧󠁿 House of Lancaster – Longbow Focus" },
+                { value: "japanese", name: "🇯🇵 Japanese – Samurai Rush" },
+                { value: "jeanne", name: "🇫🇷 Jeanne d’Arc – Hero Rush" },
+                { value: "jin", name: "🇨🇳 Jin Dynasty – Heavy Infantry" },
+                { value: "templar", name: "⚔️ Knights Templar – Heavy Cavalry" },
+                { value: "macedonian", name: "🇬🇷 Macedonian Dynasty – Cataphract" },
+                { value: "malians", name: "🇲🇱 Malians – Cattle Boom" },
+                { value: "mongols", name: "🇲🇳 Mongols – Tower Rush" },
+                { value: "dragon", name: "🐉 Order of the Dragon – Fast Knights" },
+                { value: "ottomans", name: "🇹🇷 Ottomans – Janissary Rush" },
+                { value: "rus", name: "🇷🇺 Rus – Early Aggression" },
+                { value: "sengoku", name: "🇯🇵 Sengoku Daimyo – Ashigaru" },
+                { value: "tughlaq", name: "🇮🇳 Tughlaq Dynasty – Elephant Push" },
+                { value: "zhuxi", name: "🇨🇳 Zhu Xi’s Legacy – Fast Castle" }
+            ],
+            
+            buildOrders: {
+                abbasid: [{ step: "Build 7 Villagers", tip: "Slightly more vills" }, { step: "House of Wisdom early", tip: "Golden Age setup" }, { step: "Age up to Feudal", tip: "Standard" }, { step: "Activate Golden Age I", tip: "Economy boost" }, { step: "Build military buildings", tip: "Military" }],
+                ayyubids: [{ step: "Build 6 Villagers", tip: "Standard" }, { step: "Build Stable early", tip: "Camel Archer focus" }, { step: "Age up to Feudal", tip: "Fast timing" }, { step: "Build 6 Camel Archers", tip: "Strong ranged cavalry" }, { step: "Build Barracks + 4 Spearmen", tip: "Support" }],
+                byzantines: [{ step: "Build 6 Villagers", tip: "Standard" }, { step: "Build Barracks + 4 Spearmen", tip: "Early defense" }, { step: "Age up to Feudal", tip: "Standard timing" }, { step: "Build 6 Varangian Guard", tip: "Elite infantry" }, { step: "Build Stable + 3 Knights", tip: "Support" }],
+                chinese: [{ step: "Build 6 Villagers", tip: "Standard" }, { step: "Lumber Camp + 4 on wood", tip: "Fast wood for Zhuge Nu" }, { step: "Build Barracks", tip: "Early Spearmen" }, { step: "Build 4 Spearmen", tip: "Defense" }, { step: "Age up to Feudal", tip: "Fast timing" }, { step: "Build Archery Range + 6 Zhuge Nu", tip: "Strong ranged power" }],
+                delhi: [{ step: "Build 7 Villagers", tip: "Slightly more vills" }, { step: "Build House of Learning early", tip: "Scholars setup" }, { step: "Age up to Feudal with Scholars", tip: "Fast Feudal" }, { step: "Build 4 Archers", tip: "Early military" }, { step: "Build Stable + 3 Knights", tip: "Aggression" }],
+                english: [{ step: "Build 6 Villagers", tip: "Standard" }, { step: "Lumber Camp + 3 on wood", tip: "Fast wood" }, { step: "Build Barracks", tip: "Military" }, { step: "Build 4 Spearmen", tip: "Defense" }, { step: "Build Stable", tip: "Prepare Knights" }, { step: "Age up to Feudal", tip: "Fast timing" }, { step: "Build 3 Knights", tip: "First harassment" }, { step: "Archery Range + 4 Archers", tip: "Support" }],
+                french: [{ step: "Build 7 Villagers", tip: "Slightly more vills" }, { step: "Lumber Camp + 4 on wood", tip: "Fast wood" }, { step: "Build Stable", tip: "Early knights" }, { step: "Build 3 Knights", tip: "Harass" }, { step: "Age up to Feudal", tip: "Fast timing" }, { step: "Build Archery Range", tip: "Support" }],
+                horde: [{ step: "Build 6 Villagers", tip: "Standard" }, { step: "Build Stable early", tip: "Horse Archer focus" }, { step: "Age up to Feudal", tip: "Fast timing" }, { step: "Build 6 Horse Archers", tip: "Mobile ranged power" }, { step: "Build Barracks + 4 Spearmen", tip: "Support" }],
+                hre: [{ step: "Build 6 Villagers", tip: "Standard" }, { step: "Build Chapel + 2 Prelates", tip: "Fast inspiration" }, { step: "Age up to Feudal", tip: "Standard timing" }, { step: "Build Barracks + 4 Spearmen", tip: "Early defense" }, { step: "Build Stable + 3 Knights", tip: "Push" }],
+                lancaster: [{ step: "Build 6 Villagers", tip: "Standard" }, { step: "Build Lumber Camp + 4 on wood", tip: "Longbow focus" }, { step: "Age up to Feudal", tip: "Fast timing" }, { step: "Build 8 Longbowmen", tip: "Strong ranged power" }, { step: "Build Barracks + 4 Spearmen", tip: "Support" }],
+                japanese: [{ step: "Build 6 Villagers", tip: "Standard" }, { step: "Build Barracks + 4 Spearmen", tip: "Early defense" }, { step: "Age up to Feudal", tip: "Fast timing" }, { step: "Build 6 Samurai", tip: "Elite infantry" }, { step: "Build Stable + 3 Knights", tip: "Support" }],
+                jeanne: [{ step: "Build 6 Villagers", tip: "Standard" }, { step: "Build Barracks + 4 Spearmen", tip: "Early defense" }, { step: "Age up to Feudal", tip: "Fast timing" }, { step: "Build Jeanne d’Arc", tip: "Hero unit" }, { step: "Build 6 Archers", tip: "Support Jeanne" }],
+                jin: [{ step: "Build 6 Villagers", tip: "Standard" }, { step: "Build Barracks + 4 Spearmen", tip: "Early defense" }, { step: "Age up to Feudal", tip: "Standard timing" }, { step: "Build 6 Heavy Infantry", tip: "Strong frontline" }, { step: "Build Stable + 3 Knights", tip: "Support" }],
+                templar: [{ step: "Build 6 Villagers", tip: "Standard" }, { step: "Build Stable early", tip: "Heavy cavalry focus" }, { step: "Age up to Feudal", tip: "Fast timing" }, { step: "Build 6 Templar Knights", tip: "Elite heavy cavalry" }, { step: "Build Barracks + 4 Spearmen", tip: "Support" }],
+                macedonian: [{ step: "Build 6 Villagers", tip: "Standard" }, { step: "Build Barracks + 4 Spearmen", tip: "Early defense" }, { step: "Age up to Feudal", tip: "Standard timing" }, { step: "Build 6 Cataphracts", tip: "Elite heavy cavalry" }, { step: "Build Stable + 3 Knights", tip: "Support" }],
+                malians: [{ step: "Build 6 Villagers", tip: "Standard" }, { step: "Build Cattle Ranch early", tip: "Fast food + gold" }, { step: "Age up to Feudal", tip: "Fast timing" }, { step: "Build 4 Archers + 3 Spearmen", tip: "Balanced military" }, { step: "Build Stable + 3 Knights", tip: "Aggression" }],
+                mongols: [{ step: "Build 6 Villagers", tip: "Standard" }, { step: "Build 2 Towers early", tip: "Tower rush" }, { step: "Build Stable + 3 Knights", tip: "Fast aggression" }, { step: "Age up to Feudal", tip: "Fast timing" }, { step: "Build more towers", tip: "Map control" }],
+                dragon: [{ step: "Build 6 Villagers", tip: "Standard" }, { step: "Build Stable early", tip: "Knight focus" }, { step: "Age up to Feudal", tip: "Fast timing" }, { step: "Build 6 Knights", tip: "Strong cavalry" }, { step: "Build Barracks + 4 Spearmen", tip: "Support" }],
+                ottomans: [{ step: "Build 6 Villagers", tip: "Standard" }, { step: "Build Military School early", tip: "Free units" }, { step: "Age up to Feudal", tip: "Fast timing" }, { step: "Build 5 Janissaries", tip: "Strong infantry" }, { step: "Build Stable + 3 Knights", tip: "Support" }],
+                rus: [{ step: "Build 6 Villagers", tip: "Standard" }, { step: "Hunting Cabin + 3 on food", tip: "Fast food" }, { step: "Build Barracks", tip: "Early military" }, { step: "Build 4 Spearmen", tip: "Defense" }, { step: "Build Stable", tip: "Knights coming" }, { step: "Age up to Feudal", tip: "Standard timing" }, { step: "Build 5 Knights", tip: "Aggressive push" }],
+                sengoku: [{ step: "Build 6 Villagers", tip: "Standard" }, { step: "Build Barracks + 4 Spearmen", tip: "Early defense" }, { step: "Age up to Feudal", tip: "Fast timing" }, { step: "Build 6 Ashigaru", tip: "Strong infantry" }, { step: "Build Stable + 3 Knights", tip: "Support" }],
+                tughlaq: [{ step: "Build 7 Villagers", tip: "Slightly more vills" }, { step: "Build Stable early", tip: "Elephant focus" }, { step: "Age up to Feudal", tip: "Standard timing" }, { step: "Build 4 War Elephants", tip: "Unique unit power" }, { step: "Build Barracks + 4 Spearmen", tip: "Support" }],
+                zhuxi: [{ step: "Build 6 Villagers", tip: "Standard" }, { step: "Build Lumber Camp + 4 on wood", tip: "Fast wood" }, { step: "Age up to Feudal", tip: "Fast timing" }, { step: "Build 6 Zhuge Nu", tip: "Strong early power" }, { step: "Build Barracks + 4 Spearmen", tip: "Support" }]
+            },
+            
+            strategyData: {
+                abbasid: { next: "Transition to Castle Age and activate Golden Age II. Focus on massing Camel Archers and Knights.", strong: "Mongols, Rus, Malians", weak: "French, Ottomans, Chinese" },
+                ayyubids: { next: "Fast Feudal into Camel Archer harassment. Use the strong ranged cavalry to control the map.", strong: "English, Rus, Malians", weak: "French, Ottomans, Chinese" },
+                byzantines: { next: "Fast Feudal into Varangian Guard push. Use the strong infantry to control the map.", strong: "English, Rus, Malians", weak: "French, Ottomans, Chinese" },
+                chinese: { next: "Fast Castle into Zhuge Nu + Mangonel push. Use the economic advantage from Imperial Academy.", strong: "English, Rus, Japanese", weak: "French, Ottomans, Delhi" },
+                delhi: { next: "Fast Feudal with Scholars. Research upgrades quickly and push with Knights + Archers.", strong: "English, Mongols, Malians", weak: "French, Ottomans, Chinese" },
+                english: { next: "Castle Age transition. Produce Longbows + Knights and push with Keep support.", strong: "Mongols, Rus, Malians", weak: "French, Ottomans, Chinese" },
+                french: { next: "Fast Castle into Knight + Archer push. Use the Royal Bloodline bonus for strong mid-game pressure.", strong: "English, Rus, Japanese", weak: "Ottomans, Chinese, Delhi" },
+                horde: { next: "Fast Feudal into Horse Archer harassment. Use the strong mobile ranged power.", strong: "English, Rus, Malians", weak: "French, Ottomans, Chinese" },
+                hre: { next: "Fast Castle with Prelates. Use the inspiration bonus to boom and then push with heavy infantry.", strong: "English, Rus, Japanese", weak: "French, Ottomans, Chinese" },
+                lancaster: { next: "Fast Feudal into Longbow push. Use the strong ranged power to control the map.", strong: "English, Rus, Malians", weak: "French, Ottomans, Chinese" },
+                japanese: { next: "Fast Feudal into Samurai push. Use the strong infantry to dominate the mid game.", strong: "English, Rus, Malians", weak: "French, Ottomans, Chinese" },
+                jeanne: { next: "Fast Feudal with Jeanne d’Arc. Use the hero unit to lead aggressive pushes.", strong: "English, Rus, Malians", weak: "French, Ottomans, Chinese" },
+                jin: { next: "Fast Feudal into Heavy Infantry push. Use the strong frontline to control the map.", strong: "English, Rus, Malians", weak: "French, Ottomans, Chinese" },
+                templar: { next: "Fast Feudal into Templar Knight push. Use the strong heavy cavalry to dominate.", strong: "English, Rus, Malians", weak: "French, Ottomans, Chinese" },
+                macedonian: { next: "Fast Feudal into Cataphract push. Use the strong heavy cavalry to dominate.", strong: "English, Rus, Malians", weak: "French, Ottomans, Chinese" },
+                malians: { next: "Fast Feudal into Archer + Knight push. Use the Cattle Ranch for strong gold income.", strong: "English, Rus, Japanese", weak: "French, Ottomans, Chinese" },
+                mongols: { next: "Tower rush or fast aggression. Use the Ovoo for free units and map control.", strong: "English, Rus, Malians", weak: "French, Ottomans, Chinese" },
+                dragon: { next: "Fast Feudal into Knight push. Use the strong cavalry to dominate the early game.", strong: "English, Rus, Malians", weak: "French, Ottomans, Chinese" },
+                ottomans: { next: "Fast Feudal with Janissaries. Use the Military School for free units and strong infantry push.", strong: "English, Rus, Malians", weak: "French, Chinese, Delhi" },
+                rus: { next: "Fast Feudal into Knight harassment. Use the Hunting Cabin for strong food economy.", strong: "English, Malians, Japanese", weak: "French, Ottomans, Chinese" },
+                sengoku: { next: "Fast Feudal into Ashigaru push. Use the strong infantry to control the map.", strong: "English, Rus, Malians", weak: "French, Ottomans, Chinese" },
+                tughlaq: { next: "Fast Feudal into War Elephant push. Use the strong unique unit to dominate.", strong: "English, Rus, Malians", weak: "French, Ottomans, Chinese" },
+                zhuxi: { next: "Fast Feudal into Zhuge Nu push. Use the strong ranged power to control the map.", strong: "English, Rus, Malians", weak: "French, Ottomans, Delhi" }
+            },
+            
+            mapData: {
+                arabia: { name: "Arabia", description: "Classic open map. Fast aggression is very strong." },
+                black_forest: { name: "Black Forest", description: "Closed map with lots of trees. Defensive play is strong." },
+                coastal: { name: "Coastal", description: "Water map. Focus on naval power early." },
+                continental: { name: "Continental", description: "Large open map. Fast Castle and map control is key." },
+                gold_rush: { name: "Gold Rush", description: "Open map with central gold. Fast aggression is key." },
+                hideout: { name: "Hideout", description: "Closed map with lots of trees. Defensive play is strong." },
+                islands: { name: "Islands", description: "Island map. Strong naval play is essential." },
+                mediterranean: { name: "Mediterranean", description: "Water map. Focus on naval power early." },
+                migration: { name: "Migration", description: "Open map with central resources. Fast aggression is key." },
+                nomad: { name: "Nomad", description: "Open map with no starting TC. Fast aggression is very strong." },
+                oasis: { name: "Oasis", description: "Desert oasis map. Control the central water source." },
+                rivers: { name: "Rivers", description: "River map. Strong for water-based strategies." },
+                scandinavia: { name: "Scandinavia", description: "Open map with lots of resources. Fast aggression is strong." },
+                team_islands: { name: "Team Islands", description: "Island map. Strong naval play is essential." },
+                yucatan: { name: "Yucatan", description: "Jungle map. Good for defensive play." },
+                arena: { name: "Arena", description: "Closed map with walls. Defensive play is strong." },
+                fortress: { name: "Fortress", description: "Closed map with walls. Defensive play is strong." },
+                ghost_lake: { name: "Ghost Lake", description: "Open map with central lake. Fast aggression is key." },
+                highland: { name: "Highland", description: "Hilly terrain. Use high ground for defensive advantage." },
+                lowland: { name: "Lowland", description: "Open map with lots of resources. Fast aggression is strong." },
+                mangrove_jungle: { name: "Mangrove Jungle", description: "Jungle map. Good for defensive play." },
+                mountain_pass: { name: "Mountain Pass", description: "Narrow passage. Control the choke point." },
+                salt_marsh: { name: "Salt Marsh", description: "Swampy terrain. Slow movement but defensive." },
+                serengeti: { name: "Serengeti", description: "Open savanna map. Good for fast aggression." },
+                socotra: { name: "Socotra", description: "Island map. Strong naval play is essential." },
+                valley: { name: "Valley", description: "Valley terrain. Good for defensive play." },
+                water_nomad: { name: "Water Nomad", description: "Water map with no starting TC. Fast naval aggression is strong." }
+            },
+            
+            counters: [
+                { u: "Spearmen / Pikemen", strong: "Knights, Horsemen, Heavy Cavalry", countered: "Archers, Crossbows, Handcannoneers" },
+                { u: "Archers / Crossbowmen", strong: "Spearmen, Infantry, Handcannoneers", countered: "Knights, Horsemen, Cavalry charges" },
+                { u: "Knights / Heavy Cavalry", strong: "Archers, Crossbows, Villagers, Siege", countered: "Spearmen, Pikemen, Camel Archers" },
+                { u: "Handcannoneers", strong: "Infantry, Spearmen, Knights (close)", countered: "Archers, Crossbows (at range), Mangonels" },
+                { u: "Horse Archers / Mangudai", strong: "Archers, Infantry, Villagers", countered: "Spearmen, Knights, Towers" },
+                { u: "Camel Archers", strong: "Knights, Heavy Cavalry, Horsemen", countered: "Archers, Crossbows, Infantry" },
+                { u: "Varangian Guard / Samurai", strong: "Infantry, Archers, Light Cavalry", countered: "Knights, Horsemen, Mangonels" },
+                { u: "Janissaries", strong: "Infantry, Spearmen, Archers (close)", countered: "Knights, Crossbows, Handcannoneers" },
+                { u: "War Elephants", strong: "Buildings, Infantry clumps, Siege", countered: "Spearmen, Pikemen, Camel Archers" },
+                { u: "Cataphracts", strong: "Infantry, Archers, Villagers", countered: "Spearmen, Pikemen, Handcannoneers" },
+                { u: "Light Cavalry / Hussars", strong: "Archers, Villagers, Siege", countered: "Spearmen, Pikemen, Knights" },
+                { u: "Zhuge Nu / Longbowmen", strong: "Infantry, Spearmen, Villagers", countered: "Knights, Horsemen, Cavalry" }
+            ]
+        };
+        
+        // ==================== AOE2 DATA ====================
+        const aoe2Data = {
+            title: "AE Notebook",
+            season: "Definitive Edition • Updated Today",
+            mapCount: "(28 Total)",
+            countersSubtitle: "Based on official AOE2 DE counter chart",
+            
+            civs: [
+                { value: "armenians", name: "Armenians" },
+                { value: "aztecs", name: "Aztecs" },
+                { value: "bengalis", name: "Bengalis" },
+                { value: "berbers", name: "Berbers" },
+                { value: "bohemians", name: "Bohemians" },
+                { value: "britons", name: "Britons" },
+                { value: "bulgarians", name: "Bulgarians" },
+                { value: "burgundians", name: "Burgundians" },
+                { value: "burmese", name: "Burmese" },
+                { value: "byzantines", name: "Byzantines" },
+                { value: "celts", name: "Celts" },
+                { value: "chinese", name: "Chinese" },
+                { value: "cumans", name: "Cumans" },
+                { value: "dravidians", name: "Dravidians" },
+                { value: "ethiopians", name: "Ethiopians" },
+                { value: "franks", name: "Franks" },
+                { value: "georgians", name: "Georgians" },
+                { value: "goths", name: "Goths" },
+                { value: "gurjaras", name: "Gurjaras" },
+                { value: "hindustanis", name: "Hindustanis" },
+                { value: "huns", name: "Huns" },
+                { value: "inca", name: "Inca" },
+                { value: "italians", name: "Italians" },
+                { value: "japanese", name: "Japanese" },
+                { value: "jurchens", name: "Jurchens" },
+                { value: "khitans", name: "Khitans" },
+                { value: "khmer", name: "Khmer" },
+                { value: "koreans", name: "Koreans" },
+                { value: "lithuanians", name: "Lithuanians" },
+                { value: "magyars", name: "Magyars" },
+                { value: "malay", name: "Malay" },
+                { value: "malians", name: "Malians" },
+                { value: "mapuche", name: "Mapuche" },
+                { value: "maya", name: "Maya" },
+                { value: "mongols", name: "Mongols" },
+                { value: "muisca", name: "Muisca" },
+                { value: "persians", name: "Persians" },
+                { value: "poles", name: "Poles" },
+                { value: "portuguese", name: "Portuguese" },
+                { value: "romans", name: "Romans" },
+                { value: "saracens", name: "Saracens" },
+                { value: "shu", name: "Shu" },
+                { value: "sicilians", name: "Sicilians" },
+                { value: "slavs", name: "Slavs" },
+                { value: "spanish", name: "Spanish" },
+                { value: "tatars", name: "Tatars" },
+                { value: "teutons", name: "Teutons" },
+                { value: "tupi", name: "Tupi" },
+                { value: "turks", name: "Turks" },
+                { value: "vietnamese", name: "Vietnamese" },
+                { value: "vikings", name: "Vikings" },
+                { value: "wei", name: "Wei" },
+                { value: "wu", name: "Wu" }
+            ],
+            
+            buildOrders: {
+                armenians: { name: "Fast Feudal Composite Bowman Rush", steps: [{ step: "Build 6 Villagers", tip: "Standard" }, { step: "Build Barracks + 4 Spearmen", tip: "Early defense" }, { step: "Age up to Feudal", tip: "Fast timing" }, { step: "Build 6 Composite Bowmen", tip: "Strong early power" }, { step: "Build Stable + 3 Knights", tip: "Support" }] },
+                aztecs: { name: "Fast Feudal Jaguar Warrior Push", steps: [{ step: "Build 6 Villagers", tip: "Standard" }, { step: "Build Barracks + 4 Spearmen", tip: "Early defense" }, { step: "Age up to Feudal", tip: "Fast timing" }, { step: "Build 6 Jaguar Warriors", tip: "Strong infantry" }, { step: "Build Stable + 3 Knights", tip: "Support" }] },
+                bengalis: { name: "Fast Feudal Ratha Cavalry Rush", steps: [{ step: "Build 6 Villagers", tip: "Standard" }, { step: "Build Stable early", tip: "Ratha focus" }, { step: "Age up to Feudal", tip: "Fast timing" }, { step: "Build 6 Rathas", tip: "Strong cavalry" }, { step: "Build Barracks + 4 Spearmen", tip: "Support" }] },
+                berbers: { name: "Fast Feudal Camel Archer Harassment", steps: [{ step: "Build 6 Villagers", tip: "Standard" }, { step: "Build Stable early", tip: "Camel Archer focus" }, { step: "Age up to Feudal", tip: "Fast timing" }, { step: "Build 6 Camel Archers", tip: "Strong ranged cavalry" }, { step: "Build Barracks + 4 Spearmen", tip: "Support" }] },
+                bohemians: { name: "Fast Feudal Hussite Wagon Power", steps: [{ step: "Build 6 Villagers", tip: "Standard" }, { step: "Build Lumber Camp + 4 on wood", tip: "Fast wood for Hussite Wagons" }, { step: "Age up to Feudal", tip: "Fast timing" }, { step: "Build 6 Hussite Wagons", tip: "Strong early power" }, { step: "Build Barracks + 4 Spearmen", tip: "Support" }] },
+                britons: { name: "Fast Feudal Longbow Rush", steps: [{ step: "Build 6 Villagers", tip: "Standard" }, { step: "Build 2 on wood", tip: "Fast wood" }, { step: "Build Barracks", tip: "Military" }, { step: "Build 4 Spearmen", tip: "Defense" }, { step: "Age up to Feudal", tip: "Fast timing" }, { step: "Build Archery Range + 6 Longbowmen", tip: "Strong early power" }] },
+                bulgarians: { name: "Fast Feudal Konnik Cavalry Push", steps: [{ step: "Build 6 Villagers", tip: "Standard" }, { step: "Build Barracks + 4 Spearmen", tip: "Early defense" }, { step: "Age up to Feudal", tip: "Standard timing" }, { step: "Build 6 Konniks", tip: "Elite heavy cavalry" }, { step: "Build Stable + 3 Knights", tip: "Support" }] },
+                burgundians: { name: "Fast Feudal Coustillier Cavalry Rush", steps: [{ step: "Build 6 Villagers", tip: "Standard" }, { step: "Build Stable early", tip: "Coustillier focus" }, { step: "Age up to Feudal", tip: "Fast timing" }, { step: "Build 6 Coustilliers", tip: "Strong cavalry" }, { step: "Build Barracks + 4 Spearmen", tip: "Support" }] },
+                burmese: { name: "Fast Feudal Arambai Infantry Push", steps: [{ step: "Build 6 Villagers", tip: "Standard" }, { step: "Build Barracks + 4 Spearmen", tip: "Early defense" }, { step: "Age up to Feudal", tip: "Fast timing" }, { step: "Build 6 Arambai", tip: "Strong infantry" }, { step: "Build Stable + 3 Knights", tip: "Support" }] },
+                byzantines: { name: "Fast Feudal Cataphract Cavalry Push", steps: [{ step: "Build 6 Villagers", tip: "Standard" }, { step: "Build Barracks + 4 Spearmen", tip: "Early defense" }, { step: "Age up to Feudal", tip: "Standard timing" }, { step: "Build 6 Cataphracts", tip: "Elite heavy cavalry" }, { step: "Build Stable + 3 Knights", tip: "Support" }] },
+                celts: { name: "Fast Feudal Woad Raider Infantry Rush", steps: [{ step: "Build 6 Villagers", tip: "Standard" }, { step: "Build Lumber Camp + 4 on wood", tip: "Fast wood" }, { step: "Age up to Feudal", tip: "Fast timing" }, { step: "Build 6 Woad Raiders", tip: "Strong infantry" }, { step: "Build Barracks + 4 Spearmen", tip: "Support" }] },
+                chinese: { name: "Fast Feudal Chu Ko Nu Ranged Rush", steps: [{ step: "Build 6 Villagers", tip: "Standard" }, { step: "Build Lumber Camp + 4 on wood", tip: "Fast wood for Chu Ko Nu" }, { step: "Age up to Feudal", tip: "Fast timing" }, { step: "Build 6 Chu Ko Nu", tip: "Strong early power" }, { step: "Build Barracks + 4 Spearmen", tip: "Support" }] },
+                cumans: { name: "Fast Feudal Kipchak Cavalry Rush", steps: [{ step: "Build 6 Villagers", tip: "Standard" }, { step: "Build Stable early", tip: "Kipchak focus" }, { step: "Age up to Feudal", tip: "Fast timing" }, { step: "Build 6 Kipchaks", tip: "Strong cavalry" }, { step: "Build Barracks + 4 Spearmen", tip: "Support" }] },
+                dravidians: { name: "Fast Feudal Urumi Swordsman Infantry Push", steps: [{ step: "Build 6 Villagers", tip: "Standard" }, { step: "Build Barracks + 4 Spearmen", tip: "Early defense" }, { step: "Age up to Feudal", tip: "Fast timing" }, { step: "Build 6 Urumi Swordsmen", tip: "Strong infantry" }, { step: "Build Stable + 3 Knights", tip: "Support" }] },
+                ethiopians: { name: "Fast Feudal Shotel Warrior Infantry Rush", steps: [{ step: "Build 6 Villagers", tip: "Standard" }, { step: "Build Barracks + 4 Spearmen", tip: "Early defense" }, { step: "Age up to Feudal", tip: "Fast timing" }, { step: "Build 6 Shotel Warriors", tip: "Strong infantry" }, { step: "Build Stable + 3 Knights", tip: "Support" }] },
+                franks: { name: "Castle Age Paladin Push", steps: [{ step: "Build 7 Villagers", tip: "Slightly more vills" }, { step: "Build Stable early", tip: "Paladin focus" }, { step: "Age up to Feudal", tip: "Fast timing" }, { step: "Build 6 Paladins", tip: "Elite heavy cavalry" }, { step: "Build Barracks + 4 Spearmen", tip: "Support" }] },
+                georgians: { name: "Fast Feudal Monaspa Infantry Push", steps: [{ step: "Build 6 Villagers", tip: "Standard" }, { step: "Build Barracks + 4 Spearmen", tip: "Early defense" }, { step: "Age up to Feudal", tip: "Standard timing" }, { step: "Build 6 Monaspas", tip: "Strong infantry" }, { step: "Build Stable + 3 Knights", tip: "Support" }] },
+                goths: { name: "Fast Feudal Huskarl Infantry Rush", steps: [{ step: "Build 6 Villagers", tip: "Standard" }, { step: "Build Barracks + 4 Spearmen", tip: "Early defense" }, { step: "Age up to Feudal", tip: "Fast timing" }, { step: "Build 6 Huskarls", tip: "Strong infantry" }, { step: "Build Stable + 3 Knights", tip: "Support" }] },
+                gurjaras: { name: "Fast Feudal Chakram Thrower Infantry Push", steps: [{ step: "Build 6 Villagers", tip: "Standard" }, { step: "Build Stable early", tip: "Chakram Thrower focus" }, { step: "Age up to Feudal", tip: "Fast timing" }, { step: "Build 6 Chakram Throwers", tip: "Strong infantry" }, { step: "Build Barracks + 4 Spearmen", tip: "Support" }] },
+                hindustanis: { name: "Fast Feudal Ghulam Infantry Push", steps: [{ step: "Build 6 Villagers", tip: "Standard" }, { step: "Build Barracks + 4 Spearmen", tip: "Early defense" }, { step: "Age up to Feudal", tip: "Fast timing" }, { step: "Build 6 Ghulam", tip: "Strong infantry" }, { step: "Build Stable + 3 Knights", tip: "Support" }] },
+                huns: { name: "Fast Feudal Tarkan Cavalry Rush", steps: [{ step: "Build 6 Villagers", tip: "Standard" }, { step: "Build Stable early", tip: "Tarkan focus" }, { step: "Age up to Feudal", tip: "Fast timing" }, { step: "Build 6 Tarkans", tip: "Strong cavalry" }, { step: "Build Barracks + 4 Spearmen", tip: "Support" }] },
+                inca: { name: "Fast Feudal Slinger Infantry Rush", steps: [{ step: "Build 6 Villagers", tip: "Standard" }, { step: "Build Barracks + 4 Spearmen", tip: "Early defense" }, { step: "Age up to Feudal", tip: "Fast timing" }, { step: "Build 6 Slingers", tip: "Strong infantry" }, { step: "Build Stable + 3 Knights", tip: "Support" }] },
+                italians: { name: "Fast Feudal Genoese Crossbowman Ranged Rush", steps: [{ step: "Build 6 Villagers", tip: "Standard" }, { step: "Build Lumber Camp + 4 on wood", tip: "Fast wood for Genoese Crossbowmen" }, { step: "Age up to Feudal", tip: "Fast timing" }, { step: "Build 6 Genoese Crossbowmen", tip: "Strong early power" }, { step: "Build Barracks + 4 Spearmen", tip: "Support" }] },
+                japanese: { name: "Fast Feudal Samurai Infantry Push", steps: [{ step: "Build 6 Villagers", tip: "Standard" }, { step: "Build Barracks + 4 Spearmen", tip: "Early defense" }, { step: "Age up to Feudal", tip: "Fast timing" }, { step: "Build 6 Samurai", tip: "Elite infantry" }, { step: "Build Stable + 3 Knights", tip: "Support" }] },
+                jurchens: { name: "Fast Feudal Jurchen Rider Cavalry Rush", steps: [{ step: "Build 6 Villagers", tip: "Standard" }, { step: "Build Barracks + 4 Spearmen", tip: "Early defense" }, { step: "Age up to Feudal", tip: "Fast timing" }, { step: "Build 6 Jurchen Riders", tip: "Strong cavalry" }, { step: "Build Stable + 3 Knights", tip: "Support" }] },
+                khitans: { name: "Fast Feudal Khitan Lancer Cavalry Rush", steps: [{ step: "Build 6 Villagers", tip: "Standard" }, { step: "Build Barracks + 4 Spearmen", tip: "Early defense" }, { step: "Age up to Feudal", tip: "Fast timing" }, { step: "Build 6 Khitan Lancers", tip: "Strong cavalry" }, { step: "Build Stable + 3 Knights", tip: "Support" }] },
+                khmer: { name: "Fast Feudal Ballista Elephant Unique Unit Push", steps: [{ step: "Build 6 Villagers", tip: "Standard" }, { step: "Build Stable early", tip: "Ballista Elephant focus" }, { step: "Age up to Feudal", tip: "Standard timing" }, { step: "Build 4 Ballista Elephants", tip: "Unique unit power" }, { step: "Build Barracks + 4 Spearmen", tip: "Support" }] },
+                koreans: { name: "Fast Feudal War Wagon Ranged Cavalry Rush", steps: [{ step: "Build 6 Villagers", tip: "Standard" }, { step: "Build Lumber Camp + 4 on wood", tip: "Fast wood for War Wagons" }, { step: "Age up to Feudal", tip: "Fast timing" }, { step: "Build 6 War Wagons", tip: "Strong ranged cavalry" }, { step: "Build Barracks + 4 Spearmen", tip: "Support" }] },
+                lithuanians: { name: "Fast Feudal Leitis Heavy Cavalry Push", steps: [{ step: "Build 6 Villagers", tip: "Standard" }, { step: "Build Barracks + 4 Spearmen", tip: "Early defense" }, { step: "Age up to Feudal", tip: "Standard timing" }, { step: "Build 6 Leitis", tip: "Elite heavy cavalry" }, { step: "Build Stable + 3 Knights", tip: "Support" }] },
+                magyars: { name: "Fast Feudal Magyar Huszar Cavalry Rush", steps: [{ step: "Build 6 Villagers", tip: "Standard" }, { step: "Build Stable early", tip: "Magyar Huszar focus" }, { step: "Age up to Feudal", tip: "Fast timing" }, { step: "Build 6 Magyar Huszars", tip: "Strong cavalry" }, { step: "Build Barracks + 4 Spearmen", tip: "Support" }] },
+                malay: { name: "Fast Feudal Karambit Warrior Infantry Rush", steps: [{ step: "Build 6 Villagers", tip: "Standard" }, { step: "Build Barracks + 4 Spearmen", tip: "Early defense" }, { step: "Age up to Feudal", tip: "Fast timing" }, { step: "Build 6 Karambit Warriors", tip: "Strong infantry" }, { step: "Build Stable + 3 Knights", tip: "Support" }] },
+                malians: { name: "Fast Feudal Gbeto Infantry + Knight Push", steps: [{ step: "Build 6 Villagers", tip: "Standard" }, { step: "Build Cattle Ranch early", tip: "Fast food + gold" }, { step: "Age up to Feudal", tip: "Fast timing" }, { step: "Build 4 Archers + 3 Spearmen", tip: "Balanced military" }, { step: "Build Stable + 3 Knights", tip: "Aggression" }] },
+                mapuche: { name: "Fast Feudal Mapuche Raider Infantry Rush", steps: [{ step: "Build 6 Villagers", tip: "Standard" }, { step: "Build Barracks + 4 Spearmen", tip: "Early defense" }, { step: "Age up to Feudal", tip: "Fast timing" }, { step: "Build 6 Mapuche Raiders", tip: "Strong infantry" }, { step: "Build Stable + 3 Knights", tip: "Support" }] },
+                maya: { name: "Fast Feudal Plumed Archer Ranged Rush", steps: [{ step: "Build 6 Villagers", tip: "Standard" }, { step: "Build Lumber Camp + 4 on wood", tip: "Fast wood for Plumed Archers" }, { step: "Age up to Feudal", tip: "Fast timing" }, { step: "Build 6 Plumed Archers", tip: "Strong early power" }, { step: "Build Barracks + 4 Spearmen", tip: "Support" }] },
+                mongols: { name: "Fast Feudal Mangudai Mobile Ranged Harassment", steps: [{ step: "Build 6 Villagers", tip: "Standard" }, { step: "Build Stable early", tip: "Mangudai focus" }, { step: "Age up to Feudal", tip: "Fast timing" }, { step: "Build 6 Mangudai", tip: "Mobile ranged power" }, { step: "Build Barracks + 4 Spearmen", tip: "Support" }] },
+                muisca: { name: "Fast Feudal Muisca Warrior Infantry Rush", steps: [{ step: "Build 6 Villagers", tip: "Standard" }, { step: "Build Barracks + 4 Spearmen", tip: "Early defense" }, { step: "Age up to Feudal", tip: "Fast timing" }, { step: "Build 6 Muisca Warriors", tip: "Strong infantry" }, { step: "Build Stable + 3 Knights", tip: "Support" }] },
+                persians: { name: "Fast Feudal War Elephant Unique Unit Push", steps: [{ step: "Build 7 Villagers", tip: "Slightly more vills" }, { step: "Build Stable early", tip: "War Elephant focus" }, { step: "Age up to Feudal", tip: "Standard timing" }, { step: "Build 4 War Elephants", tip: "Unique unit power" }, { step: "Build Barracks + 4 Spearmen", tip: "Support" }] },
+                poles: { name: "Fast Feudal Obuch Infantry Push", steps: [{ step: "Build 6 Villagers", tip: "Standard" }, { step: "Build Barracks + 4 Spearmen", tip: "Early defense" }, { step: "Age up to Feudal", tip: "Standard timing" }, { step: "Build 6 Obuchs", tip: "Strong infantry" }, { step: "Build Stable + 3 Knights", tip: "Support" }] },
+                portuguese: { name: "Fast Feudal Organ Gun Ranged Power", steps: [{ step: "Build 6 Villagers", tip: "Standard" }, { step: "Build Lumber Camp + 4 on wood", tip: "Fast wood for Organ Guns" }, { step: "Age up to Feudal", tip: "Fast timing" }, { step: "Build 6 Organ Guns", tip: "Strong early power" }, { step: "Build Barracks + 4 Spearmen", tip: "Support" }] },
+                romans: { name: "Fast Feudal Legionary Infantry Push", steps: [{ step: "Build 6 Villagers", tip: "Standard" }, { step: "Build Barracks + 4 Spearmen", tip: "Early defense" }, { step: "Age up to Feudal", tip: "Standard timing" }, { step: "Build 6 Legionaries", tip: "Strong infantry" }, { step: "Build Stable + 3 Knights", tip: "Support" }] },
+                saracens: { name: "Fast Feudal Mameluke Cavalry Rush", steps: [{ step: "Build 6 Villagers", tip: "Standard" }, { step: "Build Stable early", tip: "Mameluke focus" }, { step: "Age up to Feudal", tip: "Fast timing" }, { step: "Build 6 Mamelukes", tip: "Strong cavalry" }, { step: "Build Barracks + 4 Spearmen", tip: "Support" }] },
+                shu: { name: "Fast Feudal Shu Crossbowmen Ranged Rush", steps: [{ step: "Build 6 Villagers", tip: "Standard" }, { step: "Build Barracks + 4 Spearmen", tip: "Early defense" }, { step: "Age up to Feudal", tip: "Fast timing" }, { step: "Build 6 Shu Crossbowmen", tip: "Strong early power" }, { step: "Build Stable + 3 Knights", tip: "Support" }] },
+                sicilians: { name: "Fast Feudal Serjeant Infantry Push", steps: [{ step: "Build 6 Villagers", tip: "Standard" }, { step: "Build Barracks + 4 Spearmen", tip: "Early defense" }, { step: "Age up to Feudal", tip: "Standard timing" }, { step: "Build 6 Serjeants", tip: "Strong infantry" }, { step: "Build Stable + 3 Knights", tip: "Support" }] },
+                slavs: { name: "Fast Feudal Boyar Heavy Cavalry Push", steps: [{ step: "Build 6 Villagers", tip: "Standard" }, { step: "Build Barracks + 4 Spearmen", tip: "Early defense" }, { step: "Age up to Feudal", tip: "Standard timing" }, { step: "Build 6 Boyars", tip: "Elite heavy cavalry" }, { step: "Build Stable + 3 Knights", tip: "Support" }] },
+                spanish: { name: "Fast Feudal Conquistador Cavalry Rush", steps: [{ step: "Build 6 Villagers", tip: "Standard" }, { step: "Build Stable early", tip: "Conquistador focus" }, { step: "Age up to Feudal", tip: "Fast timing" }, { step: "Build 6 Conquistadors", tip: "Strong cavalry" }, { step: "Build Barracks + 4 Spearmen", tip: "Support" }] },
+                tatars: { name: "Fast Feudal Keshik Cavalry Rush", steps: [{ step: "Build 6 Villagers", tip: "Standard" }, { step: "Build Stable early", tip: "Keshik focus" }, { step: "Age up to Feudal", tip: "Fast timing" }, { step: "Build 6 Keshiks", tip: "Strong cavalry" }, { step: "Build Barracks + 4 Spearmen", tip: "Support" }] },
+                teutons: { name: "Fast Feudal Teutonic Knight Heavy Infantry Push", steps: [{ step: "Build 6 Villagers", tip: "Standard" }, { step: "Build Barracks + 4 Spearmen", tip: "Early defense" }, { step: "Age up to Feudal", tip: "Standard timing" }, { step: "Build 6 Teutonic Knights", tip: "Elite heavy infantry" }, { step: "Build Stable + 3 Knights", tip: "Support" }] },
+                tupi: { name: "Fast Feudal Tupi Warrior Infantry Rush", steps: [{ step: "Build 6 Villagers", tip: "Standard" }, { step: "Build Barracks + 4 Spearmen", tip: "Early defense" }, { step: "Age up to Feudal", tip: "Fast timing" }, { step: "Build 6 Tupi Warriors", tip: "Strong infantry" }, { step: "Build Stable + 3 Knights", tip: "Support" }] },
+                turks: { name: "Fast Feudal Janissary Infantry + Free Units", steps: [{ step: "Build 6 Villagers", tip: "Standard" }, { step: "Build Military School early", tip: "Free units" }, { step: "Age up to Feudal", tip: "Fast timing" }, { step: "Build 5 Janissaries", tip: "Strong infantry" }, { step: "Build Stable + 3 Knights", tip: "Support" }] },
+                vietnamese: { name: "Fast Feudal Rattan Archer Ranged Rush", steps: [{ step: "Build 6 Villagers", tip: "Standard" }, { step: "Build Lumber Camp + 4 on wood", tip: "Fast wood for Rattan Archers" }, { step: "Age up to Feudal", tip: "Fast timing" }, { step: "Build 6 Rattan Archers", tip: "Strong early power" }, { step: "Build Barracks + 4 Spearmen", tip: "Support" }] },
+                vikings: { name: "Fast Feudal Berserk Infantry Rush", steps: [{ step: "Build 6 Villagers", tip: "Standard" }, { step: "Build Barracks + 4 Spearmen", tip: "Early defense" }, { step: "Age up to Feudal", tip: "Fast timing" }, { step: "Build 6 Berserks", tip: "Strong infantry" }, { step: "Build Stable + 3 Knights", tip: "Support" }] },
+                wei: { name: "Fast Feudal Wei Crossbowmen Ranged Rush", steps: [{ step: "Build 6 Villagers", tip: "Standard" }, { step: "Build Barracks + 4 Spearmen", tip: "Early defense" }, { step: "Age up to Feudal", tip: "Fast timing" }, { step: "Build 6 Wei Crossbowmen", tip: "Strong early power" }, { step: "Build Stable + 3 Knights", tip: "Support" }] },
+                wu: { name: "Fast Feudal Wu Infantry Push", steps: [{ step: "Build 6 Villagers", tip: "Standard" }, { step: "Build Barracks + 4 Spearmen", tip: "Early defense" }, { step: "Age up to Feudal", tip: "Fast timing" }, { step: "Build 6 Wu Infantry", tip: "Strong infantry" }, { step: "Build Stable + 3 Knights", tip: "Support" }] }
+            },
+            
+            strategyData: {
+                armenians: { next: "Fast Feudal into Composite Bowman push. Use the strong early power to dominate.", strong: "Britons, Celts, Vikings", weak: "Franks, Teutons, Byzantines" },
+                aztecs: { next: "Fast Feudal into Jaguar Warrior push. Use the strong infantry to dominate.", strong: "Britons, Celts, Goths", weak: "Franks, Teutons, Byzantines" },
+                bengalis: { next: "Fast Feudal into Ratha push. Use the strong cavalry to dominate.", strong: "Britons, Celts, Vikings", weak: "Franks, Teutons, Byzantines" },
+                berbers: { next: "Fast Feudal into Camel Archer push. Use the strong ranged cavalry to dominate.", strong: "Britons, Celts, Goths", weak: "Franks, Teutons, Byzantines" },
+                bohemians: { next: "Fast Feudal into Hussite Wagon push. Use the strong early power to dominate.", strong: "Britons, Celts, Goths", weak: "Franks, Teutons, Byzantines" },
+                britons: { next: "Fast Castle into Longbow + Knight push. Use the strong ranged power to control the map.", strong: "Celts, Goths, Vikings", weak: "Franks, Teutons, Byzantines" },
+                bulgarians: { next: "Fast Feudal into Konnik push. Use the strong heavy cavalry to dominate.", strong: "Britons, Celts, Goths", weak: "Franks, Teutons, Byzantines" },
+                burgundians: { next: "Fast Feudal into Coustillier push. Use the strong cavalry to dominate.", strong: "Britons, Celts, Goths", weak: "Franks, Teutons, Byzantines" },
+                burmese: { next: "Fast Feudal into Arambai push. Use the strong infantry to dominate.", strong: "Britons, Celts, Goths", weak: "Franks, Teutons, Byzantines" },
+                byzantines: { next: "Fast Feudal into Cataphract push. Use the strong heavy cavalry to dominate.", strong: "Goths, Vikings, Celts", weak: "Franks, Teutons, Spanish" },
+                celts: { next: "Fast Feudal into Woad Raider push. Use the strong infantry to control the map.", strong: "Britons, Chinese, Koreans", weak: "Franks, Teutons, Byzantines" },
+                chinese: { next: "Fast Feudal into Chu Ko Nu push. Use the strong early power to dominate.", strong: "Britons, Celts, Vikings", weak: "Franks, Teutons, Byzantines" },
+                cumans: { next: "Fast Feudal into Kipchak push. Use the strong cavalry to dominate.", strong: "Britons, Celts, Vikings", weak: "Franks, Teutons, Byzantines" },
+                dravidians: { next: "Fast Feudal into Urumi Swordsman push. Use the strong infantry to dominate.", strong: "Britons, Celts, Goths", weak: "Franks, Teutons, Byzantines" },
+                ethiopians: { next: "Fast Feudal into Shotel Warrior push. Use the strong infantry to dominate.", strong: "Britons, Celts, Goths", weak: "Franks, Teutons, Byzantines" },
+                franks: { next: "Fast Castle into Paladin push. Use the strong heavy cavalry to dominate.", strong: "Britons, Celts, Goths", weak: "Byzantines, Teutons, Spanish" },
+                georgians: { next: "Fast Feudal into Monaspa push. Use the strong infantry to dominate.", strong: "Britons, Celts, Goths", weak: "Franks, Teutons, Byzantines" },
+                goths: { next: "Fast Feudal into Huskarl push. Use the strong infantry to control the map.", strong: "Britons, Chinese, Koreans", weak: "Franks, Teutons, Byzantines" },
+                gurjaras: { next: "Fast Feudal into Chakram Thrower push. Use the strong infantry to dominate.", strong: "Britons, Celts, Vikings", weak: "Franks, Teutons, Byzantines" },
+                hindustanis: { next: "Fast Feudal into Ghulam push. Use the strong infantry to dominate.", strong: "Britons, Celts, Goths", weak: "Franks, Teutons, Byzantines" },
+                huns: { next: "Fast Feudal into Tarkan push. Use the strong cavalry to dominate.", strong: "Britons, Celts, Vikings", weak: "Franks, Teutons, Byzantines" },
+                inca: { next: "Fast Feudal into Slinger push. Use the strong infantry to control the map.", strong: "Britons, Celts, Goths", weak: "Franks, Teutons, Byzantines" },
+                italians: { next: "Fast Feudal into Genoese Crossbowman push. Use the strong early power to dominate.", strong: "Britons, Celts, Vikings", weak: "Franks, Teutons, Byzantines" },
+                japanese: { next: "Fast Feudal into Samurai push. Use the strong infantry to dominate the mid game.", strong: "Britons, Celts, Goths", weak: "Franks, Teutons, Byzantines" },
+                jurchens: { next: "Fast Feudal into Jurchen Rider push. Use the strong cavalry to dominate.", strong: "Britons, Celts, Vikings", weak: "Franks, Teutons, Byzantines" },
+                khitans: { next: "Fast Feudal into Khitan Lancer push. Use the strong cavalry to dominate.", strong: "Britons, Celts, Vikings", weak: "Franks, Teutons, Byzantines" },
+                khmer: { next: "Fast Feudal into Ballista Elephant push. Use the strong unique unit to dominate.", strong: "Britons, Celts, Vikings", weak: "Franks, Teutons, Byzantines" },
+                koreans: { next: "Fast Feudal into War Wagon push. Use the strong ranged cavalry to dominate.", strong: "Britons, Celts, Goths", weak: "Franks, Teutons, Byzantines" },
+                lithuanians: { next: "Fast Feudal into Leitis push. Use the strong heavy cavalry to dominate.", strong: "Britons, Celts, Goths", weak: "Franks, Teutons, Byzantines" },
+                magyars: { next: "Fast Feudal into Magyar Huszar push. Use the strong cavalry to dominate.", strong: "Britons, Celts, Goths", weak: "Franks, Teutons, Byzantines" },
+                malay: { next: "Fast Feudal into Karambit Warrior push. Use the strong infantry to dominate.", strong: "Britons, Celts, Goths", weak: "Franks, Teutons, Byzantines" },
+                malians: { next: "Fast Feudal into Gbeto push. Use the strong infantry to control the map.", strong: "Britons, Celts, Vikings", weak: "Franks, Teutons, Byzantines" },
+                mapuche: { next: "Fast Feudal into Mapuche Raider push. Use the strong infantry to dominate.", strong: "Britons, Celts, Goths", weak: "Franks, Teutons, Byzantines" },
+                maya: { next: "Fast Feudal into Plumed Archer push. Use the strong early power to dominate.", strong: "Britons, Celts, Vikings", weak: "Franks, Teutons, Byzantines" },
+                mongols: { next: "Fast Feudal into Mangudai push. Use the strong mobile ranged power.", strong: "Britons, Celts, Vikings", weak: "Franks, Teutons, Byzantines" },
+                muisca: { next: "Fast Feudal into Muisca Warrior push. Use the strong infantry to dominate.", strong: "Britons, Celts, Goths", weak: "Franks, Teutons, Byzantines" },
+                persians: { next: "Fast Feudal into War Elephant push. Use the strong unique unit to dominate.", strong: "Britons, Celts, Goths", weak: "Franks, Teutons, Byzantines" },
+                poles: { next: "Fast Feudal into Obuch push. Use the strong infantry to dominate.", strong: "Britons, Celts, Goths", weak: "Franks, Teutons, Byzantines" },
+                portuguese: { next: "Fast Feudal into Organ Gun push. Use the strong early power to dominate.", strong: "Britons, Celts, Goths", weak: "Franks, Teutons, Byzantines" },
+                romans: { next: "Fast Feudal into Legionary push. Use the strong infantry to dominate.", strong: "Britons, Celts, Goths", weak: "Franks, Teutons, Byzantines" },
+                saracens: { next: "Fast Feudal into Mameluke push. Use the strong cavalry to dominate.", strong: "Britons, Celts, Vikings", weak: "Franks, Teutons, Byzantines" },
+                shu: { next: "Fast Feudal into Shu Crossbowmen push. Use the strong early power to dominate.", strong: "Britons, Celts, Vikings", weak: "Franks, Teutons, Byzantines" },
+                sicilians: { next: "Fast Feudal into Serjeant push. Use the strong infantry to dominate.", strong: "Britons, Celts, Vikings", weak: "Franks, Teutons, Byzantines" },
+                slavs: { next: "Fast Feudal into Boyar push. Use the strong heavy cavalry to dominate.", strong: "Britons, Celts, Vikings", weak: "Franks, Teutons, Byzantines" },
+                spanish: { next: "Fast Castle into Conquistador push. Use the strong cavalry to dominate.", strong: "Britons, Celts, Goths", weak: "Franks, Teutons, Byzantines" },
+                tatars: { next: "Fast Feudal into Keshik push. Use the strong cavalry to dominate.", strong: "Britons, Celts, Vikings", weak: "Franks, Teutons, Byzantines" },
+                teutons: { next: "Fast Feudal into Teutonic Knight push. Use the strong heavy infantry to dominate.", strong: "Britons, Celts, Goths", weak: "Franks, Byzantines, Spanish" },
+                tupi: { next: "Fast Feudal into Tupi Warrior push. Use the strong infantry to dominate.", strong: "Britons, Celts, Goths", weak: "Franks, Teutons, Byzantines" },
+                turks: { next: "Fast Feudal with Janissaries. Use the Military School for free units and strong infantry push.", strong: "Britons, Celts, Vikings", weak: "Franks, Teutons, Byzantines" },
+                vietnamese: { next: "Fast Feudal into Rattan Archer push. Use the strong early power to dominate.", strong: "Britons, Celts, Vikings", weak: "Franks, Teutons, Byzantines" },
+                vikings: { next: "Fast Feudal into Berserk push. Use the strong infantry to control the map.", strong: "Britons, Celts, Goths", weak: "Franks, Teutons, Byzantines" },
+                wei: { next: "Fast Feudal into Wei Crossbowmen push. Use the strong early power to dominate.", strong: "Britons, Celts, Vikings", weak: "Franks, Teutons, Byzantines" },
+                wu: { next: "Fast Feudal into Wu Infantry push. Use the strong infantry to dominate.", strong: "Britons, Celts, Goths", weak: "Franks, Teutons, Byzantines" }
+            },
+            
+            mapData: {
+                arabia: { name: "Arabia", description: "Classic open map. Fast aggression is very strong." },
+                black_forest: { name: "Black Forest", description: "Closed map with lots of trees. Defensive play is strong." },
+                coastal: { name: "Coastal", description: "Water map. Focus on naval power early." },
+                continental: { name: "Continental", description: "Large open map. Fast Castle and map control is key." },
+                gold_rush: { name: "Gold Rush", description: "Open map with central gold. Fast aggression is key." },
+                hideout: { name: "Hideout", description: "Closed map with lots of trees. Defensive play is strong." },
+                islands: { name: "Islands", description: "Island map. Strong naval play is essential." },
+                mediterranean: { name: "Mediterranean", description: "Water map. Focus on naval power early." },
+                migration: { name: "Migration", description: "Open map with central resources. Fast aggression is key." },
+                nomad: { name: "Nomad", description: "Open map with no starting TC. Fast aggression is very strong." },
+                oasis: { name: "Oasis", description: "Desert oasis map. Control the central water source." },
+                rivers: { name: "Rivers", description: "River map. Strong for water-based strategies." },
+                scandinavia: { name: "Scandinavia", description: "Open map with lots of resources. Fast aggression is strong." },
+                team_islands: { name: "Team Islands", description: "Island map. Strong naval play is essential." },
+                yucatan: { name: "Yucatan", description: "Jungle map. Good for defensive play." },
+                arena: { name: "Arena", description: "Closed map with walls. Defensive play is strong." },
+                fortress: { name: "Fortress", description: "Closed map with walls. Defensive play is strong." },
+                ghost_lake: { name: "Ghost Lake", description: "Open map with central lake. Fast aggression is key." },
+                highland: { name: "Highland", description: "Hilly terrain. Use high ground for defensive advantage." },
+                lowland: { name: "Lowland", description: "Open map with lots of resources. Fast aggression is strong." },
+                mangrove_jungle: { name: "Mangrove Jungle", description: "Jungle map. Good for defensive play." },
+                mountain_pass: { name: "Mountain Pass", description: "Narrow passage. Control the choke point." },
+                salt_marsh: { name: "Salt Marsh", description: "Swampy terrain. Slow movement but defensive." },
+                serengeti: { name: "Serengeti", description: "Open savanna map. Good for fast aggression." },
+                socotra: { name: "Socotra", description: "Island map. Strong naval play is essential." },
+                valley: { name: "Valley", description: "Valley terrain. Good for defensive play." },
+                water_nomad: { name: "Water Nomad", description: "Water map with no starting TC. Fast naval aggression is strong." }
+            },
+            
+            counters: [
+                { u: "Knights / Paladins", strong: "Archers, Crossbows, Villagers, Siege", countered: "Spearmen, Pikemen, Camel Riders" },
+                { u: "Archers / Crossbowmen", strong: "Spearmen, Infantry, Handcannoneers", countered: "Knights, Hussars, Cavalry charges" },
+                { u: "Spearmen / Pikemen", strong: "Knights, Hussars, Heavy Cavalry", countered: "Archers, Crossbows, Handcannoneers" },
+                { u: "Handcannoneers", strong: "Infantry, Spearmen, Knights (close)", countered: "Archers, Crossbows (at range), Mangonels" },
+                { u: "Camel Riders", strong: "Knights, Paladins, Heavy Cavalry", countered: "Archers, Crossbows, Infantry" },
+                { u: "Hussars / Light Cavalry", strong: "Archers, Villagers, Siege", countered: "Spearmen, Pikemen, Knights" },
+                { u: "War Elephants", strong: "Buildings, Infantry clumps, Siege", countered: "Spearmen, Pikemen, Camel Riders" },
+                { u: "Mangudai / Horse Archers", strong: "Archers, Infantry, Villagers", countered: "Spearmen, Knights, Towers" },
+                { u: "Berserks / Woad Raiders", strong: "Infantry, Archers, Light Cavalry", countered: "Knights, Hussars, Mangonels" },
+                { u: "Chu Ko Nu / Plumed Archers", strong: "Infantry, Spearmen, Villagers", countered: "Knights, Hussars, Cavalry" },
+                { u: "Janissaries / Organ Guns", strong: "Infantry, Spearmen, Archers (close)", countered: "Knights, Crossbows, Handcannoneers" },
+                { u: "Teutonic Knights / Boyars", strong: "Infantry, Archers, Light Cavalry", countered: "Spearmen, Pikemen, Camel Riders" }
+            ]
+        };
+        
+        // ==================== VILLAGER REMINDER ====================
+        function playChime() {
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gain = audioContext.createGain();
+                
+                oscillator.type = 'sine';
+                oscillator.frequency.value = 880;
+                gain.gain.value = 0.3;
+                
+                const filter = audioContext.createBiquadFilter();
+                filter.type = 'lowpass';
+                filter.frequency.value = 1200;
+                
+                oscillator.connect(filter);
+                filter.connect(gain);
+                gain.connect(audioContext.destination);
+                
+                oscillator.start();
+                
+                setTimeout(() => {
+                    gain.gain.linearRampToValueAtTime(0.001, audioContext.currentTime + 0.4);
+                    setTimeout(() => oscillator.stop(), 500);
+                }, 150);
+            } catch (e) {}
+        }
+        
+        function startVillagerReminder() {
+            stopVillagerReminder();
+            const intervalTime = currentGame === 'aoe4' ? 33300 : 25000;   // 33.3s for AOE4
+            playChime();
+            villagerInterval = setInterval(() => playChime(), intervalTime);
+        }
+        
+        function stopVillagerReminder() {
+            if (villagerInterval) {
+                clearInterval(villagerInterval);
+                villagerInterval = null;
+            }
+        }
+        
+        function toggleVillagerReminder() {
+            const toggle = document.getElementById('villager-toggle');
+            if (toggle.checked) {
+                startVillagerReminder();
+            } else {
+                stopVillagerReminder();
+            }
+        }
+        
+        function updateVillagerLabel() {
+            const label = document.getElementById('villager-label');
+            if (!label) return;
+            label.innerHTML = currentGame === 'aoe4' 
+                ? `Villager Reminder <span class="text-xs text-slate-400">(33.3s)</span>` 
+                : `Villager Reminder <span class="text-xs text-slate-400">(25s)</span>`;
+        }
+        
+        // ==================== GAME SWITCH ====================
+        function switchGame(game) {
+            currentGame = game;
+            
+            document.getElementById('toggle-aoe4').classList.toggle('active', game === 'aoe4');
+            document.getElementById('toggle-aoe2').classList.toggle('active', game === 'aoe2');
+            
+            const data = game === 'aoe4' ? aoe4Data : aoe2Data;
+            
+            document.getElementById('game-title').textContent = data.title;
+            document.getElementById('season-text').textContent = data.season;
+            document.getElementById('map-count').textContent = data.mapCount;
+            document.getElementById('counters-subtitle').textContent = data.countersSubtitle;
+            
+            updateVillagerLabel();
+            
+            const toggle = document.getElementById('villager-toggle');
+            if (toggle.checked) {
+                stopVillagerReminder();
+                startVillagerReminder();
+            }
+            
+            loadCivSelect();
+            loadBuildOrder();
+            loadCounters();
+            loadMapSelect();
+            
+            document.title = `${data.title} • Mobile`;
+        }
+        
+        function loadCivSelect() {
+            const select = document.getElementById('civ-select');
+            const data = currentGame === 'aoe4' ? aoe4Data : aoe2Data;
+            
+            select.innerHTML = '';
+            data.civs.forEach(civ => {
+                const option = document.createElement('option');
+                option.value = civ.value;
+                option.textContent = civ.name;
+                select.appendChild(option);
+            });
+            select.value = data.civs[0].value;
+        }
+        
+        function loadBuildOrder() {
+            const civ = document.getElementById('civ-select').value;
+            const data = currentGame === 'aoe4' ? aoe4Data : aoe2Data;
+            
+            const buildData = data.buildOrders[civ];
+            
+            if (buildData) {
+                if (buildData.steps) {
+                    currentBuildOrder = buildData.steps;
+                    document.getElementById('build-name').textContent = buildData.name || '';
+                } else {
+                    currentBuildOrder = buildData;
+                    document.getElementById('build-name').textContent = '';
+                }
+            } else {
+                currentBuildOrder = [];
+                document.getElementById('build-name').textContent = '';
+            }
+            
+            currentStep = 0;
+            renderBuildSteps();
+            showStrategyNotes(civ);
+        }
+        
+        function showStrategyNotes(civ) {
+            const data = currentGame === 'aoe4' ? aoe4Data : aoe2Data;
+            const strategy = data.strategyData[civ];
+            
+            if (!strategy) {
+                document.getElementById('strategy-notes').classList.add('hidden');
+                return;
+            }
+            
+            document.getElementById('next-steps').textContent = strategy.next;
+            document.getElementById('strong-against').textContent = strategy.strong;
+            document.getElementById('weak-against').textContent = strategy.weak;
+            document.getElementById('strategy-notes').classList.remove('hidden');
+        }
+        
+        function renderBuildSteps() {
+            const container = document.getElementById('build-steps');
+            container.innerHTML = '';
+            
+            currentBuildOrder.forEach((step, index) => {
+                const div = document.createElement('div');
+                div.id = `step-${index}`;
+                
+                let classes = `flex items-start gap-4 p-4 rounded-2xl border `;
+                
+                if (index < currentStep) classes += 'bg-emerald-900/30 border-emerald-500';
+                else if (index === currentStep) classes += 'bg-slate-800 border-amber-400 ring-2 ring-amber-400';
+                else classes += 'bg-slate-800 border-slate-700';
+                
+                div.className = classes;
+                
+                div.innerHTML = `
+                    <div class="flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-2xl text-sm font-bold
+                        ${index < currentStep ? 'bg-emerald-500 text-white' : 'bg-slate-700 text-slate-300'}">
+                        ${index + 1}
+                    </div>
+                    <div class="flex-1 pt-0.5">
+                        <div class="font-medium text-sm leading-tight">${step.step}</div>
+                        <div class="text-xs text-slate-400 mt-1">${step.tip}</div>
+                    </div>
+                `;
+                
+                if (index === currentStep) {
+                    const nextBtn = document.createElement('button');
+                    nextBtn.className = 'ml-2 px-5 py-2 bg-amber-500 active:bg-amber-600 text-xs font-bold text-slate-900 rounded-2xl whitespace-nowrap';
+                    nextBtn.textContent = 'DONE';
+                    nextBtn.onclick = () => completeStep(index);
+                    div.appendChild(nextBtn);
+                }
+                
+                container.appendChild(div);
+            });
+            
+            setTimeout(() => {
+                const currentEl = document.getElementById(`step-${currentStep}`);
+                if (currentEl) currentEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 100);
+        }
+        
+        function completeStep(index) {
+            if (index !== currentStep) return;
+            currentStep++;
+            renderBuildSteps();
+        }
+        
+        function nextStepManual() {
+            if (currentStep < currentBuildOrder.length) {
+                currentStep++;
+                renderBuildSteps();
+            }
+        }
+        
+        function resetBuildOrder() {
+            currentStep = 0;
+            renderBuildSteps();
+        }
+        
+        function loadCounters() {
+            const grid = document.getElementById('counters-grid');
+            const data = currentGame === 'aoe4' ? aoe4Data : aoe2Data;
+            
+            grid.innerHTML = data.counters.map(item => `
+                <div class="bg-slate-900 border border-slate-700 rounded-3xl p-5">
+                    <div class="font-bold text-lg mb-3">${item.u}</div>
+                    <div class="text-sm space-y-1.5">
+                        <div><span class="text-emerald-400">Strong vs:</span> ${item.strong}</div>
+                        <div><span class="text-red-400">Countered by:</span> ${item.countered}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        function loadMapSelect() {
+            const select = document.getElementById('map-select');
+            const data = currentGame === 'aoe4' ? aoe4Data : aoe2Data;
+            
+            select.innerHTML = '<option value="">Select a map...</option>';
+            
+            Object.keys(data.mapData).forEach(key => {
+                const option = document.createElement('option');
+                option.value = key;
+                option.textContent = data.mapData[key].name;
+                select.appendChild(option);
+            });
+        }
+        
+        function showMapInfo() {
+            const select = document.getElementById('map-select');
+            const infoDiv = document.getElementById('map-info');
+            const nameEl = document.getElementById('map-name');
+            const descEl = document.getElementById('map-description');
+            
+            const mapKey = select.value;
+            const data = currentGame === 'aoe4' ? aoe4Data : aoe2Data;
+            
+            if (!mapKey) {
+                infoDiv.classList.add('hidden');
+                return;
+            }
+            
+            const map = data.mapData[mapKey];
+            if (!map) return;
+            
+            nameEl.textContent = map.name;
+            descEl.textContent = map.description;
+            infoDiv.classList.remove('hidden');
+        }
+        
+        let currentBuildOrder = [];
+        let currentStep = 0;
+        
+        function init() {
+            switchGame('aoe4');
+            document.getElementById('civ-select').value = aoe4Data.civs[0].value;
+            loadBuildOrder();
+            
+            console.log('%c[AE Notebook] Final version ready with all updates!', 'color:#64748b');
+        }
+        
+        window.onload = init;
+    </script>
+</body>
+</html>
