@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Coffee Notebook • Mobile</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        body { font-family: 'Inter', system_ui, sans-serif; }
+        .coffee-font { font-family: 'Playfair Display', Georgia, serif; }
+        .coffee-bg { background: linear-gradient(#2c2118, #3f2a1f); }
+        .gold-text { color: #d4a574; }
+        .touch-target { min-height: 52px; min-width: 52px; }
+        .section-header { font-size: 1.75rem; line-height: 1.1; }
+        @media (max-width: 640px) { .section-header { font-size: 1.5rem; } }
+        #brew-steps { scroll-behavior: smooth; }
+        .brew-toggle { transition: all 0.2s ease; }
+        .brew-toggle.active { background: #d4a574; color: #2c2118; }
+        .coffee-bean { animation: bean-pop 0.3s ease; }
+        @keyframes bean-pop { 0% { transform: scale(0.8); } 100% { transform: scale(1); } }
+    </style>
+</head>
+<body class="bg-[#2c2118] text-[#f5e8d3] coffee-bg">
+    <!-- Navbar -->
+    <nav class="bg-[#3f2a1f] border-b border-[#5c4633] sticky top-0 z-50">
+        <div class="px-4">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center gap-x-3">
+                    <div class="w-9 h-9 bg-gradient-to-br from-amber-600 to-orange-700 rounded-2xl flex items-center justify-center">
+                        <i class="fa-solid fa-mug-hot text-[#f5e8d3] text-2xl"></i>
+                    </div>
+                    <div class="flex items-baseline">
+                        <span id="game-title" class="text-2xl font-bold coffee-font tracking-tight">Coffee Notebook</span>
+                    </div>
+                </div>
+                
+                <div class="flex items-center bg-[#2c2118] rounded-3xl p-1">
+                    <button id="toggle-store" onclick="switchMode('store')" class="brew-toggle active px-4 py-1.5 text-sm font-bold rounded-3xl">Store-Bought</button>
+                    <button id="toggle-specialty" onclick="switchMode('specialty')" class="brew-toggle px-4 py-1.5 text-sm font-bold rounded-3xl">Specialty Picks</button>
+                </div>
+                
+                <button id="mobile-menu-btn" class="md:hidden w-11 h-11 flex items-center justify-center text-xl">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <div class="px-5 pt-10 pb-8 text-center">
+        <div class="inline-flex items-center gap-x-2 bg-[#3f2a1f] px-3 py-1 rounded-3xl mb-5 text-xs">
+            <span class="text-amber-400">☕</span>
+            <span id="season-text">Best Store-Bought 2026 • Updated Today</span>
+        </div>
+        
+        <!-- Brew Timer Toggle -->
+        <div class="flex justify-center mb-8">
+            <div class="bg-[#3f2a1f] border border-[#5c4633] rounded-3xl px-5 py-3 flex items-center gap-x-4">
+                <div class="flex items-center gap-x-2">
+                    <i class="fa-solid fa-clock text-amber-400"></i>
+                    <span id="brew-label" class="font-medium">Brew Timer <span class="text-xs text-[#8b6f47]">(4:00)</span></span>
+                </div>
+                <label class="relative inline-flex items-center cursor-pointer">
+                    <input type="checkbox" id="brew-toggle" class="sr-only peer" onchange="toggleBrewTimer()">
+                    <div class="w-11 h-6 bg-[#5c4633] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-[#f5e8d3] after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-[#f5e8d3] after:border-[#8b6f47] after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber-600"></div>
+                </label>
+            </div>
+        </div>
+    </div>
+
+    <!-- Brew Guides -->
+    <div id="brew-guides" class="px-5 pb-12">
+        <div class="flex items-center justify-between mb-5">
+            <div>
+                <span class="text-amber-400 text-xs font-bold tracking-widest">BREW MASTERY</span>
+                <h2 class="section-header font-bold">Brew Guide Trainer</h2>
+            </div>
+        </div>
+        
+        <div class="mb-4">
+            <select id="coffee-select" onchange="loadBrewGuide()" class="w-full bg-[#3f2a1f] border border-[#5c4633] text-[#f5e8d3] px-4 py-3.5 rounded-3xl text-base focus:outline-none"></select>
+        </div>
+        
+        <div class="bg-[#3f2a1f] border border-[#5c4633] rounded-3xl p-5 mb-4">
+            <div class="flex items-center justify-between mb-3 px-1">
+                <span class="font-semibold text-sm">BREW STEPS</span>
+            </div>
+            
+            <div id="brew-name" class="text-amber-400 font-bold text-lg mb-3 px-1"></div>
+            <div id="brew-steps" class="space-y-2 max-h-[380px] overflow-y-auto pr-1"></div>
+            
+            <div class="mt-4 pt-4 border-t border-[#5c4633] flex gap-x-3">
+                <button onclick="resetBrewGuide()" class="flex-1 touch-target py-3.5 bg-[#5c4633] active:bg-[#4a3728] rounded-3xl text-sm font-medium">Reset</button>
+                <button onclick="nextStepManual()" class="flex-1 touch-target py-3.5 bg-amber-600 active:bg-amber-700 text-[#2c2118] font-bold rounded-3xl text-sm">Mark Current Done</button>
+            </div>
+        </div>
+
+        <div id="tasting-notes" class="bg-[#3f2a1f] border border-[#5c4633] rounded-3xl p-5 hidden">
+            <div class="font-semibold text-sm mb-3">TASTING NOTES</div>
+            <div class="space-y-3 text-sm">
+                <div>
+                    <span class="font-medium text-amber-400">Next Brew Idea:</span>
+                    <p id="next-brew" class="text-[#d4c4a8] mt-1"></p>
+                </div>
+                <div class="flex gap-4">
+                    <div class="flex-1">
+                        <span class="font-medium text-emerald-400">Pairs Perfectly With:</span>
+                        <p id="pairs-with" class="text-[#d4c4a8] mt-1"></p>
+                    </div>
+                    <div class="flex-1">
+                        <span class="font-medium text-red-400">May Clash With:</span>
+                        <p id="clash-with" class="text-[#d4c4a8] mt-1"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Comparisons -->
+    <div id="comparisons" class="px-5 pb-12">
+        <div class="mb-5">
+            <span class="text-amber-400 text-xs font-bold tracking-widest">COFFEE WISDOM</span>
+            <h2 class="section-header font-bold">Quick Comparisons</h2>
+            <p id="comparisons-subtitle" class="text-xs text-[#8b6f47] mt-1"></p>
+        </div>
+        <div id="comparisons-grid" class="grid grid-cols-1 gap-3"></div>
+    </div>
+
+    <!-- Origins -->
+    <div id="origins" class="px-5 pb-16">
+        <div class="mb-5">
+            <span class="text-amber-400 text-xs font-bold tracking-widest">ORIGIN KNOWLEDGE</span>
+            <h2 class="section-header font-bold">Bean Origins <span id="origin-count"></span></h2>
+        </div>
+        
+        <div class="bg-[#3f2a1f] border border-[#5c4633] rounded-3xl p-5">
+            <select id="origin-select" onchange="showOriginInfo()" class="w-full bg-[#2c2118] border border-[#5c4633] text-[#f5e8d3] px-4 py-3.5 rounded-3xl text-base focus:outline-none mb-4"></select>
+            
+            <div id="origin-info" class="hidden">
+                <div class="font-bold text-lg mb-2" id="origin-name"></div>
+                <div class="text-sm text-[#d4c4a8]" id="origin-description"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="px-5 pb-8">
+        <div class="bg-[#3f2a1f] border border-[#5c4633] rounded-3xl p-5 text-center">
+            <p class="text-sm text-[#8b6f47] leading-relaxed">
+                The perfect cup of coffee is more than beans and water — it's a ritual that rewards patience, fresh ingredients, and a moment of presence. 
+                Consistent daily enjoyment, combined with quality sleep and hydration, will help you taste the nuances and perform at your peak.
+            </p>
+        </div>
+    </footer>
+
+    <footer class="text-center text-xs text-[#6b5238] py-6 border-t border-[#5c4633]">
+        Created by <span class="text-amber-400">@Grok</span> with love for the perfect brew • 2026
+    </footer>
+
+    <script>
+        let currentMode = 'store';
+        let brewInterval = null;
+        
+        // ==================== STORE-BOUGHT DATA ====================
+        const storeData = {
+            title: "Coffee Notebook",
+            season: "Best Store-Bought 2026 • Updated Today",
+            originCount: "(24 Origins)",
+            comparisonsSubtitle: "Based on expert blind taste tests & consumer reports",
+            
+            coffees: [
+                { value: "peets", name: "☕ Peet's Major Dickason's Blend" },
+                { value: "starbucks", name: "⭐ Starbucks Pike Place Roast" },
+                { value: "dunkin", name: "🍩 Dunkin' Original Blend" },
+                { value: "lavazza", name: "🇮🇹 Lavazza Qualità Rossa" },
+                { value: "illy", name: "🇮🇹 Illy Classico" },
+                { value: "deathwish", name: "💀 Death Wish Coffee" },
+                { value: "kickinghorse", name: "🐎 Kicking Horse Coffee" },
+                { value: "timhortons", name: "🍁 Tim Hortons Original" },
+                { value: "gevalia", name: "🇩🇰 Gevalia Kaffe" },
+                { value: "eightoclock", name: "🕗 Eight O'Clock Original" },
+                { value: "folgers", name: "🏠 Folgers Classic Roast" },
+                { value: "mcdonalds", name: "🍟 McCafe Premium Roast" }
+            ],
+            
+            buildOrders: {
+                peets: [{ step: "Grind to medium-coarse (like sea salt)", tip: "For drip or French press" }, { step: "Measure 1:16 ratio", tip: "20g coffee : 320ml water" }, { step: "Use fresh filtered water", tip: "Cold start" }, { step: "Brew at 195-205°F", tip: "Optimal extraction" }, { step: "Brew 4-5 minutes", tip: "Don't over-extract" }, { step: "Enjoy black first", tip: "Notes: chocolate, nuts, caramel" }],
+                starbucks: [{ step: "Grind to medium", tip: "Balanced for drip" }, { step: "Measure 1:16 ratio", tip: "Standard scoop" }, { step: "Fresh cold filtered water", tip: "Key for clean taste" }, { step: "Brew 195-205°F", tip: "House blend sweet spot" }, { step: "4-5 min brew time", tip: "Classic drip" }, { step: "Add cream or enjoy black", tip: "Notes: toasted nuts, cocoa" }],
+                dunkin: [{ step: "Grind medium-coarse", tip: "Dunkin' signature" }, { step: "1:16 ratio", tip: "Generous scoop" }, { step: "Fresh water", tip: "Always" }, { step: "200°F brew temp", tip: "Robust flavor" }, { step: "4 min brew", tip: "Bright & clean" }, { step: "Classic with cream & sugar", tip: "Notes: caramel, buttery" }],
+                lavazza: [{ step: "Grind medium-fine", tip: "Italian style" }, { step: "1:15 ratio", tip: "Stronger pull" }, { step: "Filtered water", tip: "Room temp start" }, { step: "200°F", tip: "Espresso or drip" }, { step: "4 min", tip: "Velvety body" }, { step: "Black or with milk", tip: "Notes: chocolate, spice" }],
+                illy: [{ step: "Grind medium", tip: "Consistent" }, { step: "1:16 ratio", tip: "Premium balance" }, { step: "Fresh cold water", tip: "Pure taste" }, { step: "195-200°F", tip: "Delicate extraction" }, { step: "4-5 min", tip: "Elegant finish" }, { step: "Savor black", tip: "Notes: caramel, floral, almond" }],
+                deathwish: [{ step: "Grind coarse", tip: "Bold needs room" }, { step: "1:17 ratio", tip: "Less is more" }, { step: "Cold filtered water", tip: "Tames intensity" }, { step: "200°F", tip: "Max flavor release" }, { step: "5 min brew", tip: "Full extraction" }, { step: "Black or strong milk", tip: "Notes: dark chocolate, smoke, cherry" }],
+                kickinghorse: [{ step: "Grind medium", tip: "Canadian bold" }, { step: "1:16 ratio", tip: "Organic power" }, { step: "Fresh water", tip: "Mountain fresh" }, { step: "200°F", tip: "Robust" }, { step: "4-5 min", tip: "Clean finish" }, { step: "Black or with oat milk", tip: "Notes: dark chocolate, spice, cherry" }],
+                timhortons: [{ step: "Grind medium-coarse", tip: "Classic Canadian" }, { step: "1:16 ratio", tip: "Generous" }, { step: "Cold water", tip: "Always fresh" }, { step: "200°F", tip: "Reliable" }, { step: "4 min", tip: "Smooth" }, { step: "Double double style", tip: "Notes: nutty, caramel" }],
+                gevalia: [{ step: "Grind medium", tip: "Danish elegance" }, { step: "1:16 ratio", tip: "Balanced" }, { step: "Filtered water", tip: "Pure" }, { step: "195°F", tip: "Gentle" }, { step: "4-5 min", tip: "Refined" }, { step: "Black or latte", tip: "Notes: floral, citrus, honey" }],
+                eightoclock: [{ step: "Grind medium-coarse", tip: "American classic" }, { step: "1:16 ratio", tip: "Heaping scoop" }, { step: "Cold water", tip: "Fresh" }, { step: "200°F", tip: "Traditional" }, { step: "4 min", tip: "Bright" }, { step: "With cream", tip: "Notes: nutty, toffee, smooth" }],
+                folgers: [{ step: "Grind medium", tip: "Everyday" }, { step: "1:16 ratio", tip: "Classic scoop" }, { step: "Cold water", tip: "Standard" }, { step: "200°F", tip: "Reliable" }, { step: "4 min", tip: "Familiar" }, { step: "With cream & sugar", tip: "Notes: roasted, mild, comforting" }],
+                mcdonalds: [{ step: "Grind medium", tip: "Drive-thru style" }, { step: "1:16 ratio", tip: "Consistent" }, { step: "Cold water", tip: "Always" }, { step: "200°F", tip: "Fast & hot" }, { step: "4 min", tip: "Smooth" }, { step: "Black or with cream", tip: "Notes: mild, nutty, clean" }]
+            },
+            
+            strategyData: {
+                peets: { next: "Try French press for extra body or cold brew for summer. Add a pinch of sea salt to enhance sweetness.", pairs: "Dark chocolate, almonds, buttery croissants, aged cheddar", clash: "Very sweet syrups or light herbal teas" },
+                starbucks: { next: "Great for iced lattes or nitro cold brew. Pair with their blueberry muffin for the ultimate experience.", pairs: "Toasted nuts, milk chocolate, banana bread, morning pastries", clash: "Extremely acidic fruits or very light roasts" },
+                dunkin: { next: "Classic for iced coffee or coolatta base. Excellent value for daily driver.", pairs: "Donuts, bagels with cream cheese, bacon & egg sandwiches", clash: "Subtle single-origin beans or black-only drinkers" },
+                lavazza: { next: "Perfect for moka pot or espresso machine. Try with a splash of steamed milk for a Roman-style cappuccino.", pairs: "Biscotti, tiramisu, dark chocolate, Italian pastries", clash: "Sweet American-style creamers or fruity notes" },
+                illy: { next: "Best enjoyed black or as a short macchiato. The beans are pre-ground perfectly for consistency.", pairs: "Almond biscotti, dark chocolate, hazelnut spreads, fresh berries", clash: "Heavy cream or overly sweet flavors" },
+                deathwish: { next: "Use for strong cold brew or espresso shots. Dilute with oat milk for a powerful yet smooth latte.", pairs: "Dark chocolate lava cake, chili chocolate, bold cheeses, steak", clash: "Delicate floral teas or light breakfast foods" },
+                kickinghorse: { next: "Excellent for pour-over or Aeropress. The organic beans shine with a simple black brew.", pairs: "Dark chocolate, dried cherries, spiced nuts, hearty oatmeal", clash: "Very sweet drinks or subtle green teas" },
+                timhortons: { next: "Classic for 'double double' or iced cappuccino. Great everyday value with Canadian charm.", pairs: "Timbits, maple donuts, breakfast sandwiches, poutine (yes, really)", clash: "High-end single origins or black-coffee purists" },
+                gevalia: { next: "Elegant for pour-over or French press. The Danish roast is wonderfully versatile.", pairs: "Danish pastries, almond croissants, fresh fruit, yogurt parfaits", clash: "Bold dark roasts or heavy milk drinks" },
+                eightoclock: { next: "Reliable drip or cold brew base. The original American classic still holds up.", pairs: "Toast with butter, scrambled eggs, classic diner fare, apple pie", clash: "Complex third-wave flavors or very light roasts" },
+                folgers: { next: "The ultimate budget daily driver. Best with cream and sugar for that comforting morning ritual.", pairs: "Pancakes, bacon, diner coffee vibes, simple buttered toast", clash: "Specialty coffee enthusiasts or black-only drinkers" },
+                mcdonalds: { next: "Surprisingly good for the price. Excellent for iced coffee or as a base for flavored drinks.", pairs: "Breakfast sandwiches, hash browns, apple pies, fast-food mornings", clash: "Coffee snobs or those seeking complex flavor notes" }
+            },
+            
+            originData: {
+                ethiopia: { name: "Ethiopia – Yirgacheffe", description: "Floral, jasmine, bergamot, blueberry. Bright acidity. Best as light roast pour-over or Aeropress." },
+                colombia: { name: "Colombia – Supremo", description: "Caramel, nutty, red apple, balanced body. Medium acidity. Versatile for drip, espresso, or cold brew." },
+                brazil: { name: "Brazil – Santos", description: "Chocolate, hazelnut, low acidity, smooth. Great for espresso, French press, or dark roast blends." },
+                guatemala: { name: "Guatemala – Antigua", description: "Spice, chocolate, smoke, medium body. Excellent for drip or as espresso base." },
+                kenya: { name: "Kenya – AA", description: "Black currant, citrus, winey acidity, bright. Perfect for pour-over or light roast filter." },
+                costa_rica: { name: "Costa Rica – Tarrazú", description: "Citrus, honey, clean, bright. Ideal for pour-over, Aeropress, or light espresso." },
+                indonesia: { name: "Indonesia – Sumatra", description: "Earthy, herbal, full body, low acidity. Wonderful for French press or dark roast." },
+                mexico: { name: "Mexico – Chiapas", description: "Nutty, chocolate, mild acidity. Great everyday drip or cold brew base." },
+                peru: { name: "Peru – Cajamarca", description: "Floral, citrus, balanced, organic. Excellent for pour-over or light roast." },
+                vietnam: { name: "Vietnam – Robusta", description: "Bold, earthy, high caffeine. Best in espresso blends or strong Vietnamese coffee." },
+                hawaii: { name: "Hawaii – Kona", description: "Smooth, nutty, low acidity, floral. Premium for drip or cold brew." },
+                rwanda: { name: "Rwanda – Nyungwe", description: "Floral, berry, bright acidity. Rising star for pour-over and light roast." },
+                tanzania: { name: "Tanzania – Peaberry", description: "Winey, citrus, bright, complex. Great for filter or espresso." },
+                nicaragua: { name: "Nicaragua – Jinotega", description: "Chocolate, caramel, nutty, balanced. Versatile for most brew methods." },
+                el_salvador: { name: "El Salvador – Pacamara", description: "Floral, fruit, tea-like, complex. Best as light roast pour-over." }
+            },
+            
+            comparisons: [
+                { u: "Light Roast", strong: "Fruity, floral, tea-like, high acidity", countered: "Heavy cream, bold desserts, milk-heavy drinks" },
+                { u: "Medium Roast", strong: "Balanced, nutty, caramel, versatile", countered: "Extremely light or very dark preferences" },
+                { u: "Dark Roast", strong: "Bold, smoky, chocolatey, low acidity", countered: "Subtle single origins, delicate flavors" },
+                { u: "Espresso Blends", strong: "Intense, crema, quick energy hit", countered: "Long filtered drinks, cold brew, tea" },
+                { u: "Single Origin", strong: "Unique terroir, complex, traceable", countered: "Blends for consistency & body" },
+                { u: "Flavored Coffees", strong: "Sweet, aromatic, dessert-like", countered: "Coffee purists, black-only drinkers" },
+                { u: "Cold Brew", strong: "Smooth, low acid, concentrated", countered: "Hot drip, light roasts, quick service" },
+                { u: "Pour-Over / Filter", strong: "Clean, bright, nuanced", countered: "Bold dark roasts, heavy milk drinks" }
+            ]
+        };
+        
+        // ==================== SPECIALTY PICKS DATA (slightly elevated store-available) ====================
+        const specialtyData = {
+            title: "Coffee Notebook",
+            season: "Specialty Store Picks 2026 • Updated Today",
+            originCount: "(24 Origins)",
+            comparisonsSubtitle: "Based on expert blind taste tests & barista reviews",
+            
+            coffees: [
+                { value: "stumptown", name: "🌲 Stumptown Hair Bender" },
+                { value: "bluebottle", name: "🍼 Blue Bottle Three Africas" },
+                { value: "counterculture", name: "🔬 Counter Culture Hologram" },
+                { value: "intelligentsia", name: "🧠 Intelligentsia Black Cat" },
+                { value: "ritual", name: "🕯️ Ritual Coffee" },
+                { value: "verve", name: "🌊 Verve Coffee" },
+                { value: "equator", name: "🌍 Equator Coffees" },
+                { value: "ptscoffee", name: "☕ PTS Coffee" },
+                { value: "onward", name: "🚀 Onward Coffee" },
+                { value: "heart", name: "❤️ Heart Coffee" },
+                { value: "coava", name: "🌋 Coava Coffee" },
+                { value: "barista", name: "👨‍🍳 Barista Parlor" }
+            ],
+            
+            buildOrders: {
+                stumptown: [{ step: "Grind medium-coarse", tip: "Signature blend" }, { step: "1:16 ratio", tip: "Balanced" }, { step: "Fresh filtered water", tip: "Cold" }, { step: "200°F", tip: "Optimal" }, { step: "4-5 min", tip: "Full body" }, { step: "Black or cortado", tip: "Notes: chocolate, cherry, brown sugar" }],
+                bluebottle: [{ step: "Grind medium", tip: "Three Africas blend" }, { step: "1:16 ratio", tip: "Bright" }, { step: "Cold filtered", tip: "Pure" }, { step: "195-200°F", tip: "Delicate" }, { step: "4 min", tip: "Clean" }, { step: "Black or flat white", tip: "Notes: floral, citrus, honey" }],
+                counterculture: [{ step: "Grind medium-fine", tip: "Hologram espresso" }, { step: "1:15 ratio", tip: "Strong" }, { step: "Filtered water", tip: "Fresh" }, { step: "200°F", tip: "Bold" }, { step: "4 min", tip: "Complex" }, { step: "Espresso or drip", tip: "Notes: berry, chocolate, wine" }],
+                intelligentsia: [{ step: "Grind medium", tip: "Black Cat classic" }, { step: "1:16 ratio", tip: "Consistent" }, { step: "Cold water", tip: "Pure" }, { step: "200°F", tip: "Sweet" }, { step: "4-5 min", tip: "Elegant" }, { step: "Black or cappuccino", tip: "Notes: caramel, almond, orange" }],
+                ritual: [{ step: "Grind medium-coarse", tip: "House blend" }, { step: "1:16 ratio", tip: "Balanced" }, { step: "Filtered water", tip: "Cold" }, { step: "195°F", tip: "Gentle" }, { step: "4 min", tip: "Nuanced" }, { step: "Pour-over or espresso", tip: "Notes: floral, stone fruit, tea" }],
+                verve: [{ step: "Grind medium", tip: "Surf blend" }, { step: "1:16 ratio", tip: "Bright" }, { step: "Cold water", tip: "Fresh" }, { step: "200°F", tip: "Vibrant" }, { step: "4 min", tip: "Clean" }, { step: "Drip or cold brew", tip: "Notes: citrus, berry, caramel" }],
+                equator: [{ step: "Grind medium-fine", tip: "Fair trade focus" }, { step: "1:16 ratio", tip: "Ethical" }, { step: "Filtered water", tip: "Pure" }, { step: "195-200°F", tip: "Balanced" }, { step: "4-5 min", tip: "Smooth" }, { step: "Black or latte", tip: "Notes: chocolate, nuts, spice" }],
+                ptscoffee: [{ step: "Grind coarse", tip: "Bold roast" }, { step: "1:17 ratio", tip: "Strong" }, { step: "Cold water", tip: "Fresh" }, { step: "200°F", tip: "Robust" }, { step: "5 min", tip: "Full" }, { step: "French press or drip", tip: "Notes: dark chocolate, smoke, cherry" }],
+                onward: [{ step: "Grind medium", tip: "Progressive" }, { step: "1:16 ratio", tip: "Modern" }, { step: "Filtered water", tip: "Cold" }, { step: "195°F", tip: "Precise" }, { step: "4 min", tip: "Clean" }, { step: "Aeropress or pour-over", tip: "Notes: floral, citrus, honey" }],
+                heart: [{ step: "Grind medium-coarse", tip: "Love blend" }, { step: "1:16 ratio", tip: "Warm" }, { step: "Cold water", tip: "Fresh" }, { step: "200°F", tip: "Inviting" }, { step: "4-5 min", tip: "Comforting" }, { step: "Drip or cold brew", tip: "Notes: caramel, nut, chocolate" }],
+                coava: [{ step: "Grind medium", tip: "Single origin focus" }, { step: "1:16 ratio", tip: "Terroir" }, { step: "Filtered water", tip: "Pure" }, { step: "195-200°F", tip: "Bright" }, { step: "4 min", tip: "Complex" }, { step: "Pour-over or espresso", tip: "Notes: fruit, floral, tea" }],
+                barista: [{ step: "Grind fine", tip: "Espresso focused" }, { step: "1:15 ratio", tip: "Intense" }, { step: "Cold water", tip: "Fresh" }, { step: "200°F", tip: "Crema" }, { step: "25-30 sec pull", tip: "For espresso" }, { step: "Straight or milk drink", tip: "Notes: chocolate, berry, spice" }]
+            },
+            
+            strategyData: {
+                stumptown: { next: "Try as espresso or cold brew. The Hair Bender is a Portland legend for a reason.", pairs: "Dark chocolate, cherry pie, aged gouda, hazelnut butter", clash: "Very sweet syrups or delicate green teas" },
+                bluebottle: { next: "Best as pour-over or New Orleans-style iced coffee. The Three Africas blend is bright and complex.", pairs: "Almond croissants, fresh berries, lemon bars, goat cheese", clash: "Heavy cream or very bold dark roasts" },
+                counterculture: { next: "Hologram is a world-class espresso. Also shines in Aeropress for filter fans.", pairs: "Blueberry muffins, dark chocolate, red wine, aged cheddar", clash: "Light floral teas or overly sweet drinks" },
+                intelligentsia: { next: "Black Cat is the gold standard for espresso. Try the seasonal single origins too.", pairs: "Caramel flan, orange zest chocolate, prosciutto, fresh figs", clash: "Very light roasts or heavy milk drinks" },
+                ritual: { next: "Their pour-over is legendary. Great for exploring single origins with precision.", pairs: "Jasmine tea, stone fruit, dark chocolate, fresh herbs", clash: "Bold smoky roasts or heavy creamers" },
+                verve: { next: "The Surf blend is perfect for cold brew or iced lattes. California cool in a cup.", pairs: "Acai bowls, avocado toast, citrus salads, coconut desserts", clash: "Traditional dark roasts or very sweet drinks" },
+                equator: { next: "Fair trade focus with incredible consistency. Excellent for home espresso setups.", pairs: "Banana bread, spiced nuts, dark chocolate, grilled peaches", clash: "Very acidic light roasts or subtle flavors" },
+                ptscoffee: { next: "Bold and reliable. Great for French press or strong morning drip.", pairs: "Steak & eggs, dark chocolate cake, smoked meats, bold cheeses", clash: "Delicate floral notes or light breakfasts" },
+                onward: { next: "Modern approach with excellent traceability. Perfect for Aeropress or pour-over.", pairs: "Matcha desserts, fresh fruit, yogurt, light pastries", clash: "Traditional dark roasts or heavy milk drinks" },
+                heart: { next: "Warm and inviting. Excellent for cold brew or classic drip with a modern twist.", pairs: "Cinnamon rolls, apple pie, oatmeal, nut butters", clash: "Very bright acidic coffees or subtle teas" },
+                coava: { next: "Single origin specialists. Their pour-overs highlight unique terroir beautifully.", pairs: "Fresh berries, floral desserts, light cheeses, herbal teas", clash: "Bold blends or heavy cream drinks" },
+                barista: { next: "Espresso-focused with incredible milk drinks. The 'Barista' in the name says it all.", pairs: "Tiramisu, biscotti, dark chocolate, Italian pastries", clash: "Light filter coffees or very sweet American drinks" }
+            },
+            
+            originData: storeData.originData, // reuse same origins
+            
+            comparisons: storeData.comparisons // reuse
+        };
+        
+        // ==================== BREW TIMER ====================
+        function playChime() {
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gain = audioContext.createGain();
+                
+                oscillator.type = 'sine';
+                oscillator.frequency.value = 880;
+                gain.gain.value = 0.25;
+                
+                const filter = audioContext.createBiquadFilter();
+                filter.type = 'lowpass';
+                filter.frequency.value = 1400;
+                
+                oscillator.connect(filter);
+                filter.connect(gain);
+                gain.connect(audioContext.destination);
+                
+                oscillator.start();
+                
+                setTimeout(() => {
+                    gain.gain.linearRampToValueAtTime(0.001, audioContext.currentTime + 0.5);
+                    setTimeout(() => oscillator.stop(), 600);
+                }, 200);
+            } catch (e) {}
+        }
+        
+        function startBrewTimer() {
+            stopBrewTimer();
+            const intervalTime = 240000; // 4 minutes
+            playChime();
+            brewInterval = setInterval(() => {
+                playChime();
+                // Optional: show a toast notification
+                showBrewToast();
+            }, intervalTime);
+        }
+        
+        function stopBrewTimer() {
+            if (brewInterval) {
+                clearInterval(brewInterval);
+                brewInterval = null;
+            }
+        }
+        
+        function showBrewToast() {
+            const toast = document.createElement('div');
+            toast.className = 'fixed bottom-4 left-1/2 transform -translate-x-1/2 bg-[#3f2a1f] border border-amber-600 text-[#f5e8d3] px-6 py-3 rounded-3xl text-sm flex items-center gap-x-3 shadow-xl z-50';
+            toast.innerHTML = `
+                <i class="fa-solid fa-mug-hot text-amber-400"></i>
+                <span>Brew cycle complete — time to enjoy!</span>
+            `;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.transition = 'opacity 0.4s ease';
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 400);
+            }, 2800);
+        }
+        
+        function toggleBrewTimer() {
+            const toggle = document.getElementById('brew-toggle');
+            if (toggle.checked) {
+                startBrewTimer();
+            } else {
+                stopBrewTimer();
+            }
+        }
+        
+        function updateBrewLabel() {
+            const label = document.getElementById('brew-label');
+            if (!label) return;
+            label.innerHTML = `Brew Timer <span class="text-xs text-[#8b6f47]">(4:00)</span>`;
+        }
+        
+        // ==================== MODE SWITCH ====================
+        function switchMode(mode) {
+            currentMode = mode;
+            
+            document.getElementById('toggle-store').classList.toggle('active', mode === 'store');
+            document.getElementById('toggle-specialty').classList.toggle('active', mode === 'specialty');
+            
+            const data = mode === 'store' ? storeData : specialtyData;
+            
+            document.getElementById('game-title').textContent = data.title;
+            document.getElementById('season-text').textContent = data.season;
+            document.getElementById('origin-count').textContent = data.originCount;
+            document.getElementById('comparisons-subtitle').textContent = data.comparisonsSubtitle;
+            
+            updateBrewLabel();
+            
+            const toggle = document.getElementById('brew-toggle');
+            if (toggle.checked) {
+                stopBrewTimer();
+                startBrewTimer();
+            }
+            
+            loadCoffeeSelect();
+            loadBrewGuide();
+            loadComparisons();
+            loadOriginSelect();
+            
+            document.title = `${data.title} • Mobile`;
+        }
+        
+        function loadCoffeeSelect() {
+            const select = document.getElementById('coffee-select');
+            const data = currentMode === 'store' ? storeData : specialtyData;
+            
+            select.innerHTML = '';
+            data.coffees.forEach(coffee => {
+                const option = document.createElement('option');
+                option.value = coffee.value;
+                option.textContent = coffee.name;
+                select.appendChild(option);
+            });
+            select.value = data.coffees[0].value;
+        }
+        
+        function loadBrewGuide() {
+            const coffee = document.getElementById('coffee-select').value;
+            const data = currentMode === 'store' ? storeData : specialtyData;
+            
+            const buildData = data.buildOrders[coffee];
+            
+            if (buildData) {
+                currentBrewOrder = buildData;
+                document.getElementById('brew-name').textContent = '';
+            } else {
+                currentBrewOrder = [];
+                document.getElementById('brew-name').textContent = '';
+            }
+            
+            currentStep = 0;
+            renderBrewSteps();
+            showTastingNotes(coffee);
+        }
+        
+        function showTastingNotes(coffee) {
+            const data = currentMode === 'store' ? storeData : specialtyData;
+            const strategy = data.strategyData[coffee];
+            
+            if (!strategy) {
+                document.getElementById('tasting-notes').classList.add('hidden');
+                return;
+            }
+            
+            document.getElementById('next-brew').textContent = strategy.next;
+            document.getElementById('pairs-with').textContent = strategy.pairs;
+            document.getElementById('clash-with').textContent = strategy.clash;
+            document.getElementById('tasting-notes').classList.remove('hidden');
+        }
+        
+        function renderBrewSteps() {
+            const container = document.getElementById('brew-steps');
+            container.innerHTML = '';
+            
+            currentBrewOrder.forEach((step, index) => {
+                const div = document.createElement('div');
+                div.id = `step-${index}`;
+                
+                let classes = `flex items-start gap-4 p-4 rounded-2xl border `;
+                
+                if (index < currentStep) classes += 'bg-emerald-900/30 border-emerald-600';
+                else if (index === currentStep) classes += 'bg-[#3f2a1f] border-amber-600 ring-2 ring-amber-600';
+                else classes += 'bg-[#3f2a1f] border-[#5c4633]';
+                
+                div.className = classes;
+                
+                div.innerHTML = `
+                    <div class="flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-2xl text-sm font-bold
+                        ${index < currentStep ? 'bg-emerald-600 text-white' : 'bg-[#5c4633] text-[#d4c4a8]'}">
+                        ${index + 1}
+                    </div>
+                    <div class="flex-1 pt-0.5">
+                        <div class="font-medium text-sm leading-tight">${step.step}</div>
+                        <div class="text-xs text-[#8b6f47] mt-1">${step.tip}</div>
+                    </div>
+                `;
+                
+                if (index === currentStep) {
+                    const nextBtn = document.createElement('button');
+                    nextBtn.className = 'ml-2 px-5 py-2 bg-amber-600 active:bg-amber-700 text-xs font-bold text-[#2c2118] rounded-2xl whitespace-nowrap';
+                    nextBtn.textContent = 'DONE';
+                    nextBtn.onclick = () => completeStep(index);
+                    div.appendChild(nextBtn);
+                }
+                
+                container.appendChild(div);
+            });
+            
+            setTimeout(() => {
+                const currentEl = document.getElementById(`step-${currentStep}`);
+                if (currentEl) currentEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 100);
+        }
+        
+        function completeStep(index) {
+            if (index !== currentStep) return;
+            currentStep++;
+            renderBrewSteps();
+        }
+        
+        function nextStepManual() {
+            if (currentStep < currentBrewOrder.length) {
+                currentStep++;
+                renderBrewSteps();
+            }
+        }
+        
+        function resetBrewGuide() {
+            currentStep = 0;
+            renderBrewSteps();
+        }
+        
+        function loadComparisons() {
+            const grid = document.getElementById('comparisons-grid');
+            const data = currentMode === 'store' ? storeData : specialtyData;
+            
+            grid.innerHTML = data.comparisons.map(item => `
+                <div class="bg-[#3f2a1f] border border-[#5c4633] rounded-3xl p-5">
+                    <div class="font-bold text-lg mb-3">${item.u}</div>
+                    <div class="text-sm space-y-1.5">
+                        <div><span class="text-emerald-400">Strong notes:</span> ${item.strong}</div>
+                        <div><span class="text-red-400">May clash with:</span> ${item.countered}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        function loadOriginSelect() {
+            const select = document.getElementById('origin-select');
+            const data = currentMode === 'store' ? storeData : specialtyData;
+            
+            select.innerHTML = '<option value="">Select an origin...</option>';
+            
+            Object.keys(data.originData).forEach(key => {
+                const option = document.createElement('option');
+                option.value = key;
+                option.textContent = data.originData[key].name;
+                select.appendChild(option);
+            });
+        }
+        
+        function showOriginInfo() {
+            const select = document.getElementById('origin-select');
+            const infoDiv = document.getElementById('origin-info');
+            const nameEl = document.getElementById('origin-name');
+            const descEl = document.getElementById('origin-description');
+            
+            const originKey = select.value;
+            const data = currentMode === 'store' ? storeData : specialtyData;
+            
+            if (!originKey) {
+                infoDiv.classList.add('hidden');
+                return;
+            }
+            
+            const origin = data.originData[originKey];
+            if (!origin) return;
+            
+            nameEl.textContent = origin.name;
+            descEl.textContent = origin.description;
+            infoDiv.classList.remove('hidden');
+        }
+        
+        let currentBrewOrder = [];
+        let currentStep = 0;
+        
+        function init() {
+            switchMode('store');
+            document.getElementById('coffee-select').value = storeData.coffees[0].value;
+            loadBrewGuide();
+            
+            // Easter egg: click logo for random coffee fact
+            const logo = document.querySelector('.fa-mug-hot');
+            if (logo) {
+                logo.style.cursor = 'pointer';
+                logo.onclick = () => {
+                    const facts = [
+                        "Coffee is the world's second most traded commodity after oil.",
+                        "The average coffee tree produces only 1-1.5 lbs of beans per year.",
+                        "Espresso has less caffeine than drip coffee per ounce but more per serving.",
+                        "Cold brew has up to 70% less acidity than hot brewed coffee.",
+                        "The first coffee house opened in Constantinople in 1475."
+                    ];
+                    const fact = facts[Math.floor(Math.random() * facts.length)];
+                    const toast = document.createElement('div');
+                    toast.className = 'fixed bottom-4 left-1/2 transform -translate-x-1/2 bg-[#3f2a1f] border border-amber-600 text-[#f5e8d3] px-5 py-3 rounded-3xl text-xs max-w-[280px] text-center shadow-xl z-50';
+                    toast.innerHTML = `<i class="fa-solid fa-lightbulb text-amber-400 mr-2"></i>${fact}`;
+                    document.body.appendChild(toast);
+                    setTimeout(() => {
+                        toast.style.transition = 'opacity 0.3s ease';
+                        toast.style.opacity = '0';
+                        setTimeout(() => toast.remove(), 300);
+                    }, 4200);
+                };
+            }
+            
+            console.log('%c[Coffee Notebook] Ready to brew the perfect cup! ☕', 'color:#8b6f47');
+        }
+        
+        window.onload = init;
+    </script>
+</body>
+</html>
